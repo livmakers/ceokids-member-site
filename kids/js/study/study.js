@@ -3,7 +3,7 @@
 // 島・コイン・ゲームは使わず、習熟度・講師とのやり取り・成長指標（12能力）で成長を実感できるようにします。
 import { D } from '../data.js';
 import { S, Tp, save, reset, tier, TIERS, TIER_ORDER, COURSE, GRADES, gradeIdx, setGrade, units, unitById, testOf, unitPassed,
-  currentKyu, totalPassed, yearsIn, forTier, checkProgress } from '../store.js';
+  currentKyu, totalPassed, yearsIn, forTier, checkProgress, jukou } from '../store.js';
 import { guard, toast, celebrate } from '../fx.js';
 import { esc, fmt, fmtFull } from '../util.js';
 import { J, pct, PASS, md, mName, val, bar, medal, card, h, DAY, sr, myTasks, nextUnit, mastery, TASK_STATUS, abilityName, worldName,
@@ -266,7 +266,7 @@ function account(el) {
   ${card(`<h2>会員情報</h2><table class="stable"><tbody>
       <tr><th>名前</th><td>${esc(S.member?.name || '')}</td></tr><tr><th>会員番号</th><td>${esc(S.member?.no || '')}</td></tr>
       <tr><th>学年</th><td>${GRADES[gi] ?? ''}（${COURSE[tier()]}）</td></tr><tr><th>男女</th><td>${esc(S.member?.gender || '')}</td></tr>
-      <tr><th>受講コース</th><td>${esc(S.member?.course || '')}</td></tr><tr><th>教室</th><td>${esc(S.classroom)}</td></tr></tbody></table>
+      <tr><th>受講コース</th><td>${esc(S.member?.course || '')}</td></tr><tr><th>教室</th><td>${esc(S.classroom)}</td></tr>${jukou()?.total ? `<tr><th>受講回数</th><td>${jukou().done} / ${jukou().total}回（残り${jukou().left}回）</td></tr>` : ''}</tbody></table>
     <p class="muted">${J('登録内容は本部が管理しています。学年は毎年4月1日に自動で上がり、学年に合ったコースに切り替わります。', '登録内容は本部が管理している。学年は毎年4月1日に自動で上がり、学年に合ったコースに切り替わる。')}</p>`)}
   ${card(`<label class="field"><span>表示名（ニックネーム）</span><input class="kin nick" maxlength="12" value="${esc(S.profile.nickname)}"></label>
     <label class="field"><span>興味のあること（MY PROFILE）</span><input class="kin interest" maxlength="60" value="${esc(S.profile.interest || '')}"></label>

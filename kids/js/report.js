@@ -1,7 +1,7 @@
 // 上部バーの「PDF」：プロフィールとサイト内の進捗を、A4・1ページのPDFにしてダウンロードする。
 // 画面の中で1ページ分のレポートを組み立て、画像にしてPDFに貼る（ライブラリは vendor/ に同梱。外部送信なし）。
 import { D } from './data.js';
-import { S, tier, isStudy, units, testOf, unitPassed, currentKyu, medalOf, metrics, TIERS, COURSE, GRADES, gradeIdx, yearsIn, totalPassed } from './store.js';
+import { S, tier, isStudy, units, testOf, unitPassed, currentKyu, medalOf, metrics, TIERS, COURSE, GRADES, gradeIdx, yearsIn, totalPassed, jukou } from './store.js';
 import { toast } from './fx.js';
 import { esc, plain } from './util.js';
 import { nextPromotion } from './members.js';
@@ -18,7 +18,7 @@ const KGI = ['', '支援を受けて', '基本を理解', '自分で実践', '�
 function profileRows() {
   const m = S.member || {}; const gi = gradeIdx();
   return [['名前', m.name || S.profile.nickname], ['会員番号', m.no || '—'], ['学年', `${GRADES[gi] ?? '—'}（次の進級：${nextPromotion()}）`], ['男女', m.gender || '—'],
-    ['受講コース', m.course || '—'], ['学習コース', `${COURSE[tier()]}（${TIERS[tier()]}）`], ['教室', S.classroom], ['在籍', `${yearsIn()}年目`]];
+    ['受講コース', m.course || '—'], ['学習コース', `${COURSE[tier()]}（${TIERS[tier()]}）`], ['教室', S.classroom], ['在籍', `${yearsIn()}年目`], ...(jukou()?.total ? [['受講回数', `${jukou().done} / ${jukou().total}回（残り${jukou().left}回）`]] : [])];
 }
 function studyBody() {
   const us = units(); const done = us.filter((u) => unitPassed(u.id)).length; const md = medalOf(); const k = currentKyu();

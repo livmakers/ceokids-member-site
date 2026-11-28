@@ -3,7 +3,8 @@ import { D } from '../data.js';
 import { S, save, kidName, ideaStage, TIERS, unitById, units, unitPassed } from '../store.js';
 import { detect } from '../safety.js';
 import { kgiTable, kgiForm, wireKgi } from './kgi.js';
-import { boot, head, esc, P, fmtFull, flagHtml } from './common.js';
+import { boot, SITE_NAV, head, esc, P, fmtFull, flagHtml } from './common.js';
+import { attendInput } from './attend.js';
 
 const tplButtons = () => `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${D.content.teacherTemplates.map((t, i) => `<button type="button" class="btn ghost small tpl" data-i="${i}">テンプレ${i + 1}</button>`).join('')}</div>`;
 function wireTpl(el) {
@@ -95,8 +96,10 @@ const views = {
   },
 };
 
+views.attend = attendInput;
+
 boot({
   id: 'teacher', label: '先生（子ども対応）', who: () => S.teacher,
-  nav: [{ label: '子ども対応', items: [['kids', '担当の子ども'], ['tasks', '実生活ミッション・発表の添削（小4以上）'], ['kgi', '成長指標の記録（12能力）'], ['comments', 'コメント返信'], ['steps', 'ステップ達成の承認（年長〜小3）'], ['messages', 'せんせいポスト']] }],
+  nav: [{ ...SITE_NAV.room, items: SITE_NAV.room.items.filter(([h]) => h !== 'teacher.html') }, { label: '子どもの対応（先生）', items: [['kids', '担当の子ども'], ['attend', '受講状況の入力'], ['tasks', '実生活ミッション・発表の添削（小4以上）'], ['kgi', '成長指標の記録（12能力）'], ['comments', 'コメント返信'], ['steps', 'ステップ達成の承認（年長〜小3）'], ['messages', 'せんせいポスト']] }, SITE_NAV.learn, SITE_NAV.link],
   views,
 });

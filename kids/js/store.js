@@ -1,7 +1,7 @@
 // 端末の中だけに保存する「データの箱」（localStorage）。サーバーには送りません。
 import { D } from './data.js';
 import { daysAgo, dayKey, diffDays, rb, plain, uid } from './util.js';
-import { current, members, reloadMembers, stateKey, MKEY } from './members.js';
+import { current, members, reloadMembers, stateKey, MKEY, progressOf } from './members.js';
 
 // 会員ごとに別の保存場所（ceokids.kids.v1.<会員ID>）
 let KEY = 'ceokids.kids.v1';
@@ -68,10 +68,13 @@ export function reset() { try { localStorage.removeItem(KEY); } catch {} S = see
 // 他のタブ（保護者・先生・本部画面）で変わったら読み直す
 export function onExternalChange(fn) { window.addEventListener('storage', (e) => { if (e.key === KEY || e.key === MKEY || e.key === 'ceokids.session.v1') { reloadMembers(); load(); fn(); } }); }
 // 名簿の登録内容（名前・学年・男女・受講コース）を反映する。学年は名簿が正（毎年4月1日に自動で繰り上げ）
+// 受講回数（教室が入力し、本部が管理する）。{ done, total, left, rate, last }
+export const jukou = () => (ME ? progressOf(ME) : null);
 function fromMember() {
   const m = ME; if (!S.memberOf || S.memberOf !== m.id) { S.memberOf = m.id; S.profile.nickname = m.name; }
   S.profile.grade = { idx: m.grade.idx, year: m.grade.year };
   S.member = { no: m.no, name: m.name, gender: m.gender, course: m.course };
+  if (m.room) S.classroom = m.room;
   const y = new Date(m.created || Date.now()); const ay = y.getMonth() >= 3 ? y.getFullYear() : y.getFullYear() - 1;
   if (!S.joined || S.joined.year !== ay) S.joined = { year: ay, t: m.created || Date.now() };
 }

@@ -6,7 +6,7 @@ export function demoBar(current) {
     ['kyoshitsu', '../kyoshitsu/index.html', '教室の画面'],
     ['teacher', 'teacher.html', '先生（子ども対応）'],
     ['honbu', '../honbu/admin.html', '本部の画面'],
-    ['honbu-kids', 'honbu.html', '本部（子ども会員）'],
+    ['login', '../login.html', 'ログイン画面'],
   ];
   const bar = document.createElement('div');
   bar.className = 'demo-bar';

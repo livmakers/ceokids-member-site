@@ -1,6 +1,6 @@
 // 12. ぼうけんノート（マイページ）：バッジ・コイン履歴・成長アルバム・ニックネーム/アバター・表示切替
 import { D } from '../data.js';
-import { S, T, save, reset, mine, badgeN, metrics, TIERS, GRADES, gradeIdx, setGrade, adult, yearsIn } from '../store.js';
+import { S, T, save, reset, mine, badgeN, metrics, TIERS, GRADES, gradeIdx, setGrade, adult, yearsIn, jukou } from '../store.js';
 import { icon, mascot } from '../art.js';
 import { phead, talk, t2, val } from '../ui.js';
 import { guard, toast, sound } from '../fx.js';
@@ -21,6 +21,7 @@ export function render(el) {
     <button class="kbtn wide savep">${T('common.save')}</button></section>
   <section class="kcard sky"><h2>${t2('ひょうじの せってい', '{表示|ひょうじ}の{設定|せってい}')}</h2>
     <div class="field"><span>${t2('がくねん', '{学年|がくねん}', '学年')}</span><b>${GRADES[gradeIdx()] ?? ''}</b><small>${t2('まいとし 4がつ1にちに がくねんが あがるよ', '{毎年|まいとし}4{月|がつ}1{日|にち}に{学年|がくねん}が{上|あ}がるよ', '学年は毎年4月1日に自動で上がります')}（${TIERS[S.settings.tier]}）</small></div>
+    ${jukou()?.total ? `<div class="field"><span>${t2('きょうしつに きた かいすう', '{教室|きょうしつ}に{来|き}た{回数|かいすう}')}</span><b>${jukou().done} / ${jukou().total}</b><small>${t2(`あと ${jukou().left}かいで ゴール！`, `あと${jukou().left}{回|かい}でゴール！`)}</small></div>` : ''}
     ${adult() ? '' : `<div class="field"><span>${t2('もじ', '{文字|もじ}')}</span><div class="choice">
       <button aria-pressed="${S.settings.mode === 'easy'}" data-set="mode" data-v="easy">${t2('やさしい ひょうじ', 'やさしい{表示|ひょうじ}')}</button>
       <button aria-pressed="${S.settings.mode === 'std'}" data-set="mode" data-v="std">${t2('ふつう ひょうじ', 'ふつう{表示|ひょうじ}')}</button></div></div>`}

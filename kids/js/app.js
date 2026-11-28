@@ -7,7 +7,9 @@ import { me } from './ui.js';
 import { demoBar } from './bar.js';
 import { watchFuri } from './furi.js';
 import { ensureMembers, current, logout, mustChange } from './members.js';
-import { loginView, changePassword } from './login.js';
+import { changePassword } from './login.js';
+// ログインはサイト共通のトップ（../login.html）で行う。未ログインならそこへ戻す
+const toLogin = () => location.replace('../login.html');
 import { downloadReport } from './report.js';
 import { celebrate } from './fx.js';
 import { esc, $ } from './util.js';
@@ -77,7 +79,7 @@ function photo(route) {
 }
 
 function route() {
-  if (!current()) return loginView(start);
+  if (!current()) return toLogin();
   if (mustChange()) return changePassword(start, true);
   const [, r0 = 'home', sub] = (location.hash || '#/home').split('/');
   const study = isStudy(); const routes = study ? STUDY_ROUTES : ROUTES;
@@ -107,9 +109,9 @@ async function main() {
   window.addEventListener('hashchange', () => { if (S && current()) route(); });
   document.addEventListener('kids:update', header);
   document.addEventListener('kids:settings', () => { applySettings(); route(); });
-  document.addEventListener('kids:logout', () => { logout(); S && (location.hash = '#/home'); loginView(start); });
-  onExternalChange(() => { if (!current()) return loginView(start); applySettings(); route(); });
-  if (!current()) return loginView(start);
+  document.addEventListener('kids:logout', () => { logout(); toLogin(); });
+  onExternalChange(() => { if (!current()) return toLogin(); applySettings(); route(); });
+  if (!current()) return toLogin();
   if (mustChange()) return changePassword(start, true);
   start();
 }
