@@ -11,8 +11,11 @@ const MEMBER = [
     { href: '/board', t: '掲示板' },
     { href: '/classroom', t: '自教室の情報' },
     { href: '/schedule', t: '開催日程（3ヶ月）' },
+    { href: '/reports', t: '実施報告・アンケート' },
   ]},
   { label: '学ぶ・伝える', items: [
+    { href: '/courses', t: 'コース一覧' },
+    { href: '/faq', t: 'Q&A回答集' },
     { href: '/marketing', t: '集客ノウハウ' },
     { href: '/knowhow', t: 'ノウハウ共有' },
     { href: '/stages', t: '子どもの発表の場' },

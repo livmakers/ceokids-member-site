@@ -75,3 +75,12 @@ npm install
 cp .env.example .env.local   # 値を記入
 npm run dev
 ```
+
+## 追加機能 v2（2026-11-28）
+- コース一覧（/courses）、Q&A回答集（/faq）、実施報告・保護者アンケート・生徒の感想文（/reports）
+- 集客ノウハウに「悩みから探す」11ページ、ノウハウ共有に「クラウドファンディング」「法人設立」
+- 教室情報を公式の教室一覧（46教室）から取り込み（電話・住所・交通案内・受付時間・講座・講師）
+
+**新しく作る場合**：`supabase/setup_all.sql` を1回実行するだけです（v2も含まれています）。
+**すでに初版を入れている場合**：SQL Editor で `supabase/migration_v2.sql` → `supabase/seed_v2.sql` の順に実行してください。
+データを作り直すときは `python3 scripts/gen_seed_v2.py` で `seed_v2.sql` を再生成できます（元データは `scripts/data/`）。

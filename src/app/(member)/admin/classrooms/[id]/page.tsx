@@ -99,7 +99,20 @@ export default async function AdminClassroom({ params, searchParams }: { params:
             <div className="field"><label>都道府県</label><input type="text" name="prefecture" defaultValue={c.prefecture ?? ''} /></div>
             <div className="field"><label>表示順</label><input type="number" name="sort" defaultValue={c.sort} /></div>
           </div>
+          <div className="grid3">
+            <div className="field"><label>地方</label><input type="text" name="region" defaultValue={c.region ?? ''} placeholder="例：関東" /></div>
+            <div className="field"><label>郵便番号</label><input type="text" name="postal_code" defaultValue={c.postal_code ?? ''} /></div>
+            <div className="field"><label>講師名</label><input type="text" name="teacher_name" defaultValue={c.teacher_name ?? ''} /></div>
+          </div>
           <div className="field"><label>住所</label><input type="text" name="address" defaultValue={c.address ?? ''} /></div>
+          <div className="grid2">
+            <div className="field"><label>交通案内</label><input type="text" name="access" defaultValue={c.access ?? ''} /></div>
+            <div className="field"><label>受付時間</label><input type="text" name="hours" defaultValue={c.hours ?? ''} /></div>
+          </div>
+          <div className="grid2">
+            <div className="field"><label>地図URL</label><input type="url" name="map_url" defaultValue={c.map_url ?? ''} /></div>
+            <div className="field"><label>公式サイトの教室ページURL</label><input type="url" name="detail_url" defaultValue={c.detail_url ?? ''} /></div>
+          </div>
           <FormatChoice value={c.format} />
           <div className="grid3">
             <div className="field"><label>運営法人名</label><input type="text" name="operator_name" defaultValue={c.operator_name ?? ''} /></div>

@@ -19,6 +19,8 @@ export async function saveClassroom(fd: FormData) {
     name: str(fd.get('name')), slug: str(fd.get('slug')), prefecture: str(fd.get('prefecture')), address: str(fd.get('address')),
     format: String(fd.get('format') || 'both'), operator_name: str(fd.get('operator_name')), phone: str(fd.get('phone')),
     website: str(fd.get('website')), sns: str(fd.get('sns')), intro: str(fd.get('intro')), is_active: fd.get('is_active') !== 'off',
+    region: str(fd.get('region')), postal_code: str(fd.get('postal_code')), teacher_name: str(fd.get('teacher_name')),
+    access: str(fd.get('access')), hours: str(fd.get('hours')), map_url: str(fd.get('map_url')), detail_url: str(fd.get('detail_url')),
     sort: num(fd.get('sort')) ?? 0,
   };
   if (!row.name) go('/admin/classrooms', '教室名は必須です。', 'err');
@@ -87,7 +89,7 @@ export async function deleteMember(fd: FormData) {
 export async function saveCourse(fd: FormData) {
   const { db: d } = await db();
   const id = str(fd.get('id'));
-  const row = { name: str(fd.get('name')), target: str(fd.get('target')), description: str(fd.get('description')), url: str(fd.get('url')), sort: num(fd.get('sort')) ?? 0 };
+  const row = { name: str(fd.get('name')), target: str(fd.get('target')), description: str(fd.get('description')), url: str(fd.get('url')), image_url: str(fd.get('image_url')), sort: num(fd.get('sort')) ?? 0 };
   if (!row.name) go('/admin/courses', 'コース名は必須です。', 'err');
   const { error } = id ? await d.from('courses').update(row).eq('id', id) : await d.from('courses').insert(row);
   if (error) go('/admin/courses', error.message, 'err');

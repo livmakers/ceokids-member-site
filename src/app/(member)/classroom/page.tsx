@@ -62,6 +62,9 @@ export default async function ClassroomPage({ searchParams }: { searchParams: Pr
             <div className="field"><label>電話番号</label><input type="tel" name="phone" defaultValue={classroom.phone ?? ''} /></div>
             <div className="field"><label>Webサイト</label><input type="url" name="website" defaultValue={classroom.website ?? ''} placeholder="https://" /></div>
             <div className="field"><label>SNS（Instagram等のURL）</label><input type="text" name="sns" defaultValue={classroom.sns ?? ''} /></div>
+            <div className="field"><label>受付時間</label><input type="text" name="hours" defaultValue={classroom.hours ?? ''} placeholder="例：平日10時〜17時（電話受付時間）" /></div>
+            <div className="field"><label>交通案内</label><input type="text" name="access" defaultValue={classroom.access ?? ''} placeholder="例：〇〇駅から徒歩5分" /></div>
+            <div className="field"><label>講師名</label><input type="text" name="teacher_name" defaultValue={classroom.teacher_name ?? ''} /></div>
             <div className="field"><label>教室紹介</label><textarea name="intro" defaultValue={classroom.intro ?? ''} style={{ minHeight: 90 }} /></div>
             <div><Submit>保存</Submit></div>
           </form>
