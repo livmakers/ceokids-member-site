@@ -192,3 +192,6 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 input[type=range].kin{border:0;padding:0;min-height:36px;accent-color:var(--orange);background:transparent;box-shadow:none}
 .khead .me small{max-width:30vw}
 @media (max-width:360px){.khead .me small{display:none}}
+/* 自動ふりがな：小4〜小6は常に表示（年長〜小3は「ふりがな」切替に従う） */
+body.tier-junior ruby.af rt{display:revert}
+ruby.af rt{font-size:.5em;font-weight:500}

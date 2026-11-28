@@ -22,7 +22,9 @@ export const nextUnit = () => units().find((u) => !unitPassed(u.id)) || null;
 export const mastery = () => { const us = units(); const n = us.filter((u) => unitPassed(u.id)).length; return { n, total: us.length, rate: us.length ? n / us.length : 0 }; };
 export const TASK_STATUS = { submitted: ['提出済み・講師の確認待ち', 'sky'], checked: ['講師が確認しました', 'mint'], returned: ['講師から再提出の依頼', 'peach'] };
 export const abilityName = (id) => D.study.abilities.find((a) => a.id === id)?.name || id;
-export const worldName = (id) => D.study.worlds[id] || id;
+// 学習ワールド名：小4〜小6はひらがな（じぶん・なかま）、中学生以上は漢字表記
+const WORLD_ADULT = { jibun: '自分', nakama: '仲間' };
+export const worldName = (id) => (tier() !== 'junior' && WORLD_ADULT[id]) || D.study.worlds[id] || id;
 export const stepsOf = (id) => (S.study.steps[id] ||= {});
 
 // 決まった順番で選択肢を並べ替える（毎回同じ並び・正解の位置が偏らない）

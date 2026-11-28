@@ -5,6 +5,7 @@ import { STUDY_ROUTES, STUDY_TABS, studyTitle, studyTabOf } from './study/study.
 import { icon } from './art.js';
 import { me } from './ui.js';
 import { demoBar } from './bar.js';
+import { watchFuri } from './furi.js';
 import { celebrate } from './fx.js';
 import { esc, $ } from './util.js';
 import * as home from './places/home.js';
@@ -41,7 +42,7 @@ function header() {
     const k = currentKyu(); const md = medalOf();
     $('#khead').innerHTML = `<a class="me" href="#/account" aria-label="アカウント"><span aria-hidden="true" class="initial">${esc(S.profile.nickname.slice(0, 1))}</span><span><b>${esc(S.profile.nickname)}</b><small>CEOキッズ ${COURSE[S.settings.tier]}</small></span></a>
     <span class="sp"></span>${k ? `<a class="kyu-chip" href="#/record" style="--mc:${md.color}">${Tp(md.name)} ${k}級</a>` : ''}
-    <a class="icon-btn ${n ? 'glow' : ''}" href="#/coach" aria-label="講師とのやりとり${n ? `（新着 ${n}件）` : ''}">${icon('letter', { size: 28 })}${n ? '<span class="dot"></span>' : ''}</a>`;
+    <a class="icon-btn ${n ? 'glow' : ''}" href="#/coach" aria-label="講師とのやり取り${n ? `（新着 ${n}件）` : ''}">${icon('letter', { size: 28 })}${n ? '<span class="dot"></span>' : ''}</a>`;
     return;
   }
   const face = adult() ? `<span aria-hidden="true" style="width:40px;height:40px;border-radius:50%;background:#082579;color:#fff;display:grid;place-items:center;font-weight:700">${esc(S.profile.nickname.slice(0, 1))}</span>` : me('normal', 44);
@@ -120,7 +121,7 @@ async function main() {
     $('#view').innerHTML = `<div class="kcard peach"><b>データを読み込めませんでした。</b><p>GitHub Pages か、ローカルのWebサーバー（例：<code>python3 -m http.server</code>）で開いてください。ファイルを直接ダブルクリックで開くと読み込めません。</p></div>`;
     return;
   }
-  load(); applySettings(); tierSwitch();
+  load(); applySettings(); tierSwitch(); watchFuri(document.body);
   visit();
   window.addEventListener('hashchange', route);
   document.addEventListener('kids:update', header);

@@ -1,6 +1,6 @@
 // 小4以上の「学習コース」の画面（仕様書「CEO KIDS EDUCATION STANDARD 1.0」準拠）。
 // 単元は6ステップ：ストーリー → 自分で考える → クイズ・ケース → 自分の言葉で説明 → 実生活ミッション → 振り返り。
-// 島・コイン・ゲームは使わず、習熟度・講師とのやりとり・成長指標（12能力）で成長を実感できるようにします。
+// 島・コイン・ゲームは使わず、習熟度・講師とのやり取り・成長指標（12能力）で成長を実感できるようにします。
 import { D } from '../data.js';
 import { S, Tp, save, reset, tier, TIERS, TIER_ORDER, COURSE, GRADES, gradeIdx, setGrade, units, unitById, testOf, unitPassed,
   currentKyu, totalPassed, yearsIn, forTier, checkProgress } from '../store.js';
@@ -155,11 +155,11 @@ function review(el, id) {
   };
 }
 
-// ---------------- 講師とのやりとり ----------------
+// ---------------- 講師とのやり取り ----------------
 function coach(el) {
   const tasks = myTasks(); const ms = sr(S.messages).sort((a, b) => a.t - b.t);
   ms.forEach((m) => { if (m.from === 'teacher') m.read = true; }); tasks.forEach((k) => k.fb?.forEach((f) => { f.read = true; })); S.unreadComments = 0; save();
-  el.innerHTML = `${h('講師とのやりとり', J(`担当：${esc(S.teacher)}。ミッションへのコメントや、わからないことの質問ができます。やりとりは講師とあなただけが見られます。`, `担当講師：${esc(S.teacher)}。実生活ミッション・発表の添削と、質問への回答はここに届きます（講師と本人のみ閲覧可）。`))}
+  el.innerHTML = `${h('講師とのやり取り', J(`担当：${esc(S.teacher)}。ミッションへのコメントや、分からないことの質問ができます。やりとりは講師とあなただけが見られます。`, `担当講師：${esc(S.teacher)}。実生活ミッション・発表の添削と、質問への回答はここに届きます（講師と本人のみ閲覧可）。`))}
   ${card(`<h2>講師に質問する</h2><label class="field"><span>関連する単元</span><select class="kin unit"><option value="">指定なし</option>${units().map((u) => `<option value="${u.id}">${u.kyu}級 ${esc(u.title)}</option>`).join('')}</select></label>
     <label class="field"><span>質問の内容</span><textarea class="kin q" rows="3" maxlength="400"></textarea></label><button class="kbtn ask">送信</button>
     <ul class="thread">${ms.slice(-8).map((m) => `<li class="${m.from}"><small>${m.from === 'teacher' ? '講師' : 'あなた'}・${fmt(m.t)}</small><p>${esc(m.text)}</p></li>`).join('')}</ul>`, 'sky')}
@@ -280,6 +280,6 @@ const R = (render) => ({ render });
 export const STUDY_ROUTES = { home: R(home), learn: R(learn), review: R(review), coach: R(coach), record: R(growth), grow: R(grow), cases: R(cases), account: R(account),
   lab: R(lab), money: R(money), biz: R(biz), present: R(present), compound: R(compound) };
 export const STUDY_TABS = [['home', 'map', 'ホーム'], ['learn', 'book', '学習'], ['lab', 'jar', 'ラボ'], ['coach', 'letter', '講師'], ['record', 'star', '成長']];
-export const studyTitle = { home: 'ホーム', learn: '学習', review: '復習', coach: '講師とのやりとり', record: '成長の記録', grow: '自己育成ノート', cases: 'ケース教材', account: 'アカウント',
+export const studyTitle = { home: 'ホーム', learn: '学習', review: '復習', coach: '講師とのやり取り', record: '成長の記録', grow: '自己育成ノート', cases: 'ケース教材', account: 'アカウント',
   lab: 'ラボ', money: 'マネーラボ', biz: 'ビジネスラボ', present: '発表スタジオ', compound: '複利ラボ' };
 export const studyTabOf = { review: 'home', cases: 'learn', grow: 'record', money: 'lab', biz: 'lab', present: 'lab', compound: 'lab', account: '' };
