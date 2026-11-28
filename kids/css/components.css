@@ -192,3 +192,45 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 input[type=range].kin{border:0;padding:0;min-height:36px;accent-color:var(--orange);background:transparent;box-shadow:none}
 .khead .me small{max-width:30vw}
 @media (max-width:360px){.khead .me small{display:none}}
+/* 自動ふりがな：小4〜小6は常に表示（年長〜小3は「ふりがな」切替に従う） */
+body.tier-junior ruby.af rt{display:revert}
+ruby.af rt{font-size:.5em;font-weight:500}
+/* 上部バーのPDFボタン */
+.icon-btn.pdf-btn{border:0;cursor:pointer;font:inherit}
+.pdf-ic{display:grid;place-items:center;width:34px;height:26px;border-radius:6px;background:#c0392b;color:#fff;font:700 12px/1 Inter,sans-serif;letter-spacing:.04em}
+/* ログイン画面 */
+body.login-page #tabbar{display:none}
+.login-card{max-width:440px;margin:16px auto}
+.login-card .center{text-align:center}
+.login-card .err{color:#b4412c;font-weight:700;min-height:1.2em;margin:4px 0}
+.small-note{font-size:.85em;margin-top:12px}
+.demo-accounts{max-width:440px;margin:12px auto}
+/* PDF用のA4レポート（画面外で組み立てて画像化） */
+.report-a4{position:fixed;left:-10000px;top:0;width:794px;height:1123px;overflow:hidden;box-sizing:border-box;padding:40px 46px;background:#fff;color:#1d2433;font-family:'BIZ UDPGothic',sans-serif;font-size:12.5px;line-height:1.5}
+.report-a4 header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #082579;padding-bottom:8px;margin-bottom:10px}
+.report-a4 header small{color:#f28520;font-weight:700;letter-spacing:.06em}
+.report-a4 h1{font-size:24px;margin:2px 0 0;color:#082579}
+.report-a4 h2{font-size:15px;margin:14px 0 6px;padding-left:8px;border-left:5px solid #f28520}
+.report-a4 h3{font-size:13px;margin:10px 0 4px;color:#082579}
+.report-a4 .r-date{font-size:12px;color:#556}
+.report-a4 .r-t{width:100%;border-collapse:collapse}
+.report-a4 .r-t th,.report-a4 .r-t td{border:1px solid #d6dbe4;padding:3px 7px;text-align:left;vertical-align:top}
+.report-a4 .r-t th{background:#f2f4f8;font-weight:700;white-space:nowrap}
+.report-a4 .r-t thead th{background:#082579;color:#fff}
+.report-a4 .r-k td:not(:first-child),.report-a4 .r-k th:not(:first-child){text-align:center;width:60px}
+.report-a4 .r-figs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:4px 0 6px}
+.report-a4 .r-figs div{border:1px solid #d6dbe4;border-radius:8px;padding:6px 8px}
+.report-a4 .r-figs small{display:block;color:#556;font-size:11px}
+.report-a4 .r-figs b{font-size:20px;color:#082579;margin-right:3px}
+.report-a4 .r-figs span{font-size:11px;color:#556}
+.report-a4 .r-bar{height:8px;background:#eef1f6;border-radius:4px;overflow:hidden}
+.report-a4 .r-bar i{display:block;height:100%;background:#f28520}
+.report-a4 .r-note{font-size:10.5px;color:#556;margin:3px 0 0}
+.report-a4 .r-c{border:1px solid #d6dbe4;border-radius:8px;padding:6px 10px;margin:0}
+.report-a4 .r-badges span{display:inline-block;border:1px solid #d6dbe4;border-radius:999px;padding:2px 10px;margin:0 6px 6px 0}
+.report-a4 footer{position:absolute;left:46px;right:46px;bottom:26px;font-size:10.5px;color:#778;border-top:1px solid #d6dbe4;padding-top:6px}
+.report-a4 .r-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.report-a4 .r-t th,.report-a4 .r-t td{padding:2px 6px;font-size:12px}
+.report-a4 .r-k td:not(:first-child),.report-a4 .r-k th:not(:first-child){width:44px}
+.report-a4 .r-figs div{white-space:nowrap}
+.report-a4 .r-c{max-height:96px;overflow:hidden}

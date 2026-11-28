@@ -2,11 +2,157 @@
 import { D } from '../data.js';
 import { S, save, kidName, allMissions, badgeN } from '../store.js';
 import { detect } from '../safety.js';
-import { boot, head, esc, P, fmtFull, flagHtml, statusTag, typeLabel, CAT_LABEL } from './common.js';
+import { boot, SITE_NAV, head, esc, P, fmtFull, flagHtml, statusTag, typeLabel, CAT_LABEL } from './common.js';
+import { members, saveMembers, addMember, removeMember, setPassword, genPassword, nextNo, byNo, GRADES, GENDERS, gradeNow, acadYear, nextPromotion, stateKey, progressOf, lessonTotal, DEFAULT_ROOM, ymd, roomNames, roomCourses } from '../members.js';
+import { progBar, roomsOf } from './attend.js';
+
+const SHORT = (i) => (i <= 3 ? 'しまコース' : i <= 6 ? 'スタンダード学習' : i <= 9 ? 'ビジネス基礎' : i <= 12 ? 'ビジネス応用' : '実務');
+const TIERNAME = (i) => (i <= 3 ? '年長〜小3（しまコース）' : i <= 6 ? '小4〜小6（スタンダード学習）' : i <= 9 ? '中学生（ビジネス基礎）' : i <= 12 ? '高校生（ビジネス応用）' : '大学生・社会人（実務）');
+let notice = ''; let editId = null; let delId = null;
 
 const TYPE_JA = { quiz: 'クイズ', estimate: 'ねだん予想', checklist: 'チェック', list: 'こまりごと', roulette: 'ルーレット', naming: 'ネーミング', story: '分岐ストーリー', text: '文章で考える', money: 'お金のミニゲーム', mood: 'こころ' };
 
 const views = {
+  members(el, rerender) {
+    const M = members(); const list = [...M.list].sort((a, b) => a.no.localeCompare(b.no));
+    const gsel = (name, v) => `<select name="${name}" required>${GRADES.map((g, i) => `<option value="${i}" ${i === v ? 'selected' : ''}>${g}</option>`).join('')}</select>`;
+    const csel = (name, v, cs = M.courses) => `<select name="${name}" required>${cs.map((c) => `<option ${c === v ? 'selected' : ''}>${esc(c)}</option>`).join('') || '<option value="">（対応コースが未登録）</option>'}</select>`;
+    const osel = (name, v) => `<select name="${name}" required>${roomNames().map((r) => `<option ${r === v ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>`;
+    const fitCourses = (fm) => { const cs = roomCourses(fm.room.value); const cur = fm.course.value; fm.course.innerHTML = cs.map((c) => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('') || '<option value="">（対応コースが未登録）</option>'; };
+    const rsel = (name, v) => GENDERS.map((g) => `<label style="margin-right:14px"><input type="radio" name="${name}" value="${g}" ${g === v ? 'checked' : ''} required> ${g}</label>`).join('');
+    el.innerHTML = `${head('本部（子ども会員）', '会員の登録・管理', `本部が子どもを登録し、会員番号と初期パスワードを教室・保護者に知らせる。会員は会員番号とパスワードでログインすると、自分の学年のサイトに入る（学年を自分で選ぶ画面はない）。学年は毎年4月1日に自動で1つ上がる（次回：${nextPromotion()}）。`)}
+    ${notice ? `<div class="notice">${notice}</div>` : ''}
+    <section class="sheet"><h2>新しい会員を登録</h2><form class="reg">
+      <div class="grid3"><div class="field"><label>名前</label><input type="text" name="name" required maxlength="20" placeholder="例：山田 花子"></div>
+        <div class="field"><label>会員番号</label><input type="text" name="no" required maxlength="20" value="${nextNo()}"></div>
+        <div class="field"><label>初期パスワード</label><div style="display:flex;gap:6px"><input type="text" name="pw" required minlength="4" maxlength="20" value="${genPassword()}"><button type="button" class="btn ghost small regen">作り直す</button></div></div></div>
+      <div class="grid3"><div class="field"><label>学年（${acadYear()}年度の学年）</label>${gsel('grade', 4)}</div>
+        <div class="field"><label>男女</label><div>${rsel('gender', '')}</div></div>
+        <div class="field"><label>教室</label>${osel('room', roomNames().includes(DEFAULT_ROOM) ? DEFAULT_ROOM : roomNames()[0])}</div></div>
+      <div class="grid3"><div class="field"><label>受講コース（その教室で対応できるコースだけ）</label>${csel('course', '', roomCourses(roomNames().includes(DEFAULT_ROOM) ? DEFAULT_ROOM : roomNames()[0]))}</div></div>
+      <p class="muted reg-tier"></p>
+      <button class="btn accent">登録する</button></form></section>
+    <section class="sheet"><h2>登録済みの会員（${list.length}人）</h2><div class="table-wrap"><table class="data members"><thead><tr><th>会員番号</th><th>名前</th><th>学年（今年度）</th><th>来年度</th><th>サイト</th><th>男女</th><th>教室</th><th>受講コース</th><th>受講回数</th><th>パスワード</th><th>操作</th></tr></thead><tbody>
+    ${list.map((m) => { const g = gradeNow(m); const ng = Math.min(GRADES.length - 1, g + 1);
+      if (editId === m.id) return `<tr><td>${esc(m.no)}</td><td colspan="10"><form class="edit" data-id="${m.id}" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <input type="text" name="name" value="${esc(m.name)}" required maxlength="20" style="width:160px"> ${gsel('grade', g)} <span>${rsel('gender', m.gender)}</span> ${osel('room', m.room)} ${csel('course', m.course, roomCourses(m.room))}
+        <button class="btn accent small">保存</button><button type="button" class="btn ghost small cancel">やめる</button></form></td></tr>`;
+      return `<tr><td><b>${esc(m.no)}</b>${m.demo ? ' <span class="tag muted">見本</span>' : ''}</td><td>${esc(m.name)}</td><td>${GRADES[g]}</td><td>${GRADES[ng]}</td><td>${SHORT(g)}</td><td>${esc(m.gender)}</td><td>${esc(m.room || '')}</td><td>${esc(m.course)}</td><td>${(({ done, total }) => `${done} / ${total}回`)(progressOf(m))}</td>
+        <td>${m.initial ? '<span class="tag offline">初期のまま</span>' : '<span class="tag online">変更済み</span>'}</td>
+        <td><div style="display:flex;flex-wrap:wrap;gap:4px;min-width:220px"><button class="btn ghost small" data-edit="${m.id}">編集</button> <button class="btn ghost small" data-reissue="${m.id}">パスワード再発行</button> <button class="btn ghost small" data-open="${m.id}">子どもの画面で確認</button> <button class="btn ${delId === m.id ? 'danger' : 'ghost'} small" data-del="${m.id}">${delId === m.id ? '本当に削除' : '削除'}</button></div></td></tr>`; }).join('')}
+    </tbody></table></div></section>
+    <section class="sheet" id="courses"><h2>受講コースと総回数</h2><form class="lessons"><div class="table-wrap"><table class="data"><thead><tr><th>受講コース</th><th>総回数</th><th>受講中の会員</th><th></th></tr></thead><tbody>
+      ${M.courses.map((c, i) => `<tr><td>${esc(c)}</td><td><input type="number" name="n${i}" min="1" max="999" value="${lessonTotal(c)}" style="width:90px" required> 回</td><td>${M.list.filter((m) => m.course === c).length}人</td><td><button type="button" class="btn ghost small" data-rmc="${i}">削除</button></td></tr>`).join('')}</tbody></table></div>
+      <p style="margin:10px 0 0"><button class="btn small">総回数を保存</button></p></form>
+      <form class="addc" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px"><input type="text" name="c" maxlength="30" placeholder="例：週1回・教室コース" required style="max-width:280px"><input type="number" name="n" min="1" max="999" value="24" style="width:90px" required aria-label="総回数"><button class="btn small">コースを追加</button></form>
+      <p class="muted">コース名と回数は仮のもの。実際のコース名・回数に置きかえて使う。総回数を変えると、全会員の「残り回数」と進み具合に反映される。</p></section>
+    <section class="sheet" id="rooms"><h2>教室と対応コース（登録制）</h2><p class="muted" style="margin-top:0">教室ごとに、教えられるコースを登録する。子どもの登録・変更では、その教室に登録されたコースだけを選べる。</p>
+      <form class="roomc"><div class="table-wrap"><table class="data"><thead><tr><th>教室</th>${M.courses.map((c) => `<th>${esc(c)}</th>`).join('')}<th>会員</th><th></th></tr></thead><tbody>
+      ${roomNames().map((r, ri) => `<tr><td><b>${esc(r)}</b></td>${M.courses.map((c, ci) => `<td><label><input type="checkbox" name="r${ri}_${ci}" ${M.rooms[r].includes(c) ? 'checked' : ''}> 対応</label></td>`).join('')}<td>${M.list.filter((m) => m.room === r).length}人</td><td><button type="button" class="btn ghost small" data-rmr="${ri}">削除</button></td></tr>`).join('')}</tbody></table></div>
+      <p style="margin:10px 0 0"><button class="btn small">対応コースを保存</button></p></form>
+      <form class="addr" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px"><input type="text" name="r" maxlength="30" placeholder="例：名古屋駅前教室" required style="max-width:280px"><button class="btn small">教室を追加</button></form>
+      <p class="muted">見本の教室名・対応コースは仮のもの。</p></section>`;
+    notice = '';
+    const f = el.querySelector('.reg');
+    const tierNote = () => { el.querySelector('.reg-tier').textContent = `→ ログインすると「${TIERNAME(+f.grade.value)}」のサイトに入る。`; };
+    f.grade.onchange = tierNote; tierNote(); f.room.onchange = () => fitCourses(f);
+    const ef = el.querySelector('.edit'); if (ef) ef.room.onchange = () => fitCourses(ef);
+    f.querySelector('.regen').onclick = () => { f.pw.value = genPassword(); };
+    f.onsubmit = async (e) => {
+      e.preventDefault(); const no = f.no.value.trim();
+      if (byNo(no)) { notice = `会員番号 ${esc(no)} はすでに使われている。`; return rerender(); }
+      if (!f.course.value) { notice = `${esc(f.room.value)}には対応コースが登録されていない。下の「教室と対応コース」で登録すること。`; return rerender(); }
+      await addMember({ no, name: f.name.value.trim(), gradeIdx: +f.grade.value, gender: f.gender.value, course: f.course.value, room: f.room.value, password: f.pw.value });
+      notice = `<b>登録しました。</b>${esc(f.name.value)}さん　会員番号 <b>${esc(no)}</b>　初期パスワード <b>${esc(f.pw.value)}</b><br>この初期パスワードは今だけ表示される。教室・保護者に伝えること（はじめてのログインで本人が変更する）。`;
+      rerender();
+    };
+    el.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => { editId = b.dataset.edit; delId = null; rerender(); });
+    el.querySelector('.edit .cancel')?.addEventListener('click', () => { editId = null; rerender(); });
+    el.querySelector('.edit')?.addEventListener('submit', (e) => {
+      e.preventDefault(); const fm = e.currentTarget; const m = M.list.find((x) => x.id === fm.dataset.id);
+      if (!fm.course.value) { notice = `${esc(fm.room.value)}には対応コースが登録されていない。`; return rerender(); }
+      m.name = fm.name.value.trim(); m.gender = fm.gender.value; m.course = fm.course.value; m.room = fm.room.value;
+      if (+fm.grade.value !== gradeNow(m)) m.grade = { idx: +fm.grade.value, year: acadYear() };
+      saveMembers(); editId = null; notice = `${esc(m.name)}さんの登録内容を更新した。`; rerender();
+    });
+    el.querySelectorAll('[data-reissue]').forEach((b) => b.onclick = async () => {
+      const m = M.list.find((x) => x.id === b.dataset.reissue); const pw = genPassword(); await setPassword(m, pw, true);
+      notice = `${esc(m.name)}さん（${esc(m.no)}）の新しい初期パスワード：<b>${esc(pw)}</b>（今だけ表示。次のログインで本人が変更する）`; rerender();
+    });
+    el.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => {
+      try { localStorage.setItem('ceokids.session.v1', JSON.stringify({ id: b.dataset.open, t: Date.now(), staff: true })); } catch {}
+      window.open('index.html#/home', '_blank');
+    });
+    el.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => {
+      if (delId !== b.dataset.del) { delId = b.dataset.del; return rerender(); }
+      const m = M.list.find((x) => x.id === delId); removeMember(delId); delId = null; notice = `${esc(m.name)}さんを削除した。`; rerender();
+    });
+    el.querySelectorAll('[data-rmc]').forEach((b) => b.onclick = () => {
+      const c = M.courses[+b.dataset.rmc]; if (M.courses.length <= 1) return;
+      if (M.list.some((m) => m.course === c)) { notice = `「${esc(c)}」を受講中の会員がいるため削除できない。先に会員のコースを変更すること。`; return rerender(); }
+      M.courses.splice(+b.dataset.rmc, 1); delete M.lessons[c]; Object.values(M.rooms).forEach((a) => { const i = a.indexOf(c); if (i >= 0) a.splice(i, 1); }); saveMembers(); rerender();
+    });
+    el.querySelector('.roomc').onsubmit = (e) => {
+      e.preventDefault(); const fm = e.currentTarget; const next = {};
+      roomNames().forEach((r, ri) => { next[r] = M.courses.filter((c, ci) => fm[`r${ri}_${ci}`].checked); });
+      const bad = M.list.filter((m) => !next[m.room]?.includes(m.course));
+      if (bad.length) { notice = `対応を外すコースを受講中の会員がいるため保存できない：${bad.map((m) => `${esc(m.name)}（${esc(m.room)}・${esc(m.course)}）`).join('、')}。先に会員のコースか教室を変更すること。`; return rerender(); }
+      M.rooms = next; saveMembers(); notice = '教室ごとの対応コースを保存した。'; rerender();
+    };
+    el.querySelectorAll('[data-rmr]').forEach((b) => b.onclick = () => {
+      const r = roomNames()[+b.dataset.rmr];
+      if (M.list.some((m) => m.room === r)) { notice = `${esc(r)}に所属する会員がいるため削除できない。先に会員の教室を変更すること。`; return rerender(); }
+      delete M.rooms[r]; saveMembers(); rerender();
+    });
+    el.querySelector('.addr').onsubmit = (e) => { e.preventDefault(); const r = e.currentTarget.r.value.trim(); if (r && !M.rooms[r]) { M.rooms[r] = []; saveMembers(); notice = `${esc(r)}を追加した。対応できるコースにチェックを入れて保存すること。`; } rerender(); };
+    el.querySelector('.lessons').onsubmit = (e) => { e.preventDefault(); const fm = e.currentTarget; M.courses.forEach((c, i) => { M.lessons[c] = Math.max(1, +fm['n' + i].value || 1); }); saveMembers(); notice = 'コースごとの総回数を保存した。'; rerender(); };
+    el.querySelector('.addc').onsubmit = (e) => { e.preventDefault(); const fm = e.currentTarget; const c = fm.c.value.trim(); if (c && !M.courses.includes(c)) { M.courses.push(c); M.lessons[c] = Math.max(1, +fm.n.value || 1); saveMembers(); } rerender(); };
+  },
+  attend(el, rerender) {
+    const M = members(); const P0 = (m) => progressOf(m);
+    const rooms = roomsOf(); const q = new URLSearchParams(location.hash.split('?')[1] || '');
+    const fr = q.get('room') || '', fc = q.get('course') || '', sort = q.get('sort') || 'no';
+    let list = M.list.filter((m) => (!fr || m.room === fr) && (!fc || m.course === fc));
+    const key = { no: (m) => m.no, rate: (m) => -P0(m).rate, left: (m) => P0(m).left, last: (m) => P0(m).last || '0' }[sort] || ((m) => m.no);
+    list = [...list].sort((a, b) => { const x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : 0; });
+    const old = ymd(new Date(Date.now() - 30 * 864e5));
+    const st = (p) => (p.total && p.done >= p.total ? '<span class="tag online">修了</span>' : p.left <= 3 ? '<span class="tag both">修了間近</span>' : !p.last || p.last < old ? '<span class="tag offline">30日以上 受講なし</span>' : '<span class="tag muted">受講中</span>');
+    const ps = list.map(P0); const avg = ps.length ? Math.round(ps.reduce((a, p) => a + p.rate, 0) / ps.length * 100) : 0;
+    const recent = [...(M.attend || [])].sort((a, b) => b.t - a.t).slice(0, 15);
+    const name = (id) => M.list.find((m) => m.id === id);
+    const opt = (v, cur, l = v) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`;
+    el.innerHTML = `${head('本部（子ども会員）', '受講状況（一元管理）', '加盟教室が入力した受講回数を、子どもごとに集計する。総回数はコースごとに本部が設定する（<a href="#members">会員の登録・管理</a>の「受講コースと総回数」）。')}
+    <div class="figures"><div><b>${list.length}</b><span>対象の会員</span></div><div><b>${avg}%</b><span>平均の進み具合</span></div><div><b>${ps.filter((p) => p.total && p.left <= 3).length}</b><span>修了・修了間近（残り3回以下）</span></div><div><b>${ps.filter((p) => !p.last || p.last < old).length}</b><span>30日以上 受講なし</span></div></div>
+    <section class="sheet"><h2>子どもごとの受講状況</h2>
+      <form class="flt" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px">
+        <select name="room" aria-label="教室" style="width:auto">${opt('', fr, 'すべての教室')}${rooms.map((r) => opt(r, fr)).join('')}</select>
+        <select name="course" aria-label="受講コース" style="width:auto">${opt('', fc, 'すべてのコース')}${M.courses.map((c) => opt(c, fc)).join('')}</select>
+        <select name="sort" aria-label="並び順" style="width:auto">${opt('no', sort, '会員番号順')}${opt('rate', sort, '進み具合が高い順')}${opt('left', sort, '残り回数が少ない順')}${opt('last', sort, '最終受講日が古い順')}</select>
+        <button type="button" class="btn ghost small csv">CSVで保存</button></form>
+      <div class="table-wrap"><table class="data members"><thead><tr><th>会員番号</th><th>名前</th><th>学年</th><th>教室</th><th>受講コース</th><th>受講済み / 総回数</th><th>進み具合</th><th>残り</th><th>最終受講日</th><th>状態</th></tr></thead><tbody>
+      ${list.map((m) => { const p = P0(m); return `<tr><td><b>${esc(m.no)}</b></td><td>${esc(m.name)}</td><td>${GRADES[gradeNow(m)]}</td><td>${esc(m.room || '')}</td><td>${esc(m.course)}</td><td><b>${p.done}</b> / ${p.total}回</td><td>${progBar(p.rate)}</td><td>${p.left}回</td><td>${p.last ? esc(p.last.replace(/-/g, '/')) : '—'}</td><td>${st(p)}</td></tr>`; }).join('') || '<tr><td colspan="10">該当する会員はいない。</td></tr>'}
+      </tbody></table></div></section>
+    <section class="sheet"><h2>最近の入力（教室から）</h2><div class="table-wrap"><table class="data"><thead><tr><th>受講日</th><th>教室</th><th>会員</th><th>回数</th><th>メモ</th></tr></thead><tbody>
+      ${recent.map((a) => `<tr><td>${esc(a.date.replace(/-/g, '/'))}</td><td>${esc(a.room || '')}</td><td>${esc(name(a.mid)?.name || '（削除済み）')}</td><td>${a.n}回</td><td>${esc(a.memo || '')}</td></tr>`).join('') || '<tr><td colspan="5">まだ入力はない。</td></tr>'}
+      </tbody></table></div></section>`;
+    const f = el.querySelector('.flt');
+    f.onchange = () => { location.hash = `attend?${new URLSearchParams({ room: f.room.value, course: f.course.value, sort: f.sort.value })}`; };
+    el.querySelector('.csv').onclick = () => {
+      const rows = [['会員番号', '名前', '学年', '教室', '受講コース', '受講済み', '総回数', '残り', '最終受講日']].concat(list.map((m) => { const p = P0(m); return [m.no, m.name, GRADES[gradeNow(m)], m.room || '', m.course, p.done, p.total, p.left, p.last]; }));
+      const csv = '\ufeff' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `jukou_${ymd().replace(/-/g, '')}.csv`; document.body.append(a); a.click(); a.remove();
+    };
+  },
+  research(el) {
+    const R = D.research.items; const tiers = [['junior', '小4〜小6'], ['middle', '中学生'], ['senior', '高校生'], ['pro', '大学生・社会人']];
+    const used = (id) => tiers.map(([t, l]) => `${l} ${(D.study[t] || []).filter((u) => u.research.includes(id)).length}`).join('／');
+    el.innerHTML = `${head('本部（子ども会員）', '教材の根拠（研究データベース）', esc(D.research._note))}
+    <section class="sheet"><h2>区分</h2><p>A：質の高いメタ分析・系統的レビュー（主要方針）／B：ランダム化比較試験等（教材・指導）／C：縦断・観察研究（発達特性）／F：公的・国際教育基準（到達目標・体系）／H：理論・独自仮説（実証対象）</p></section>
+    <section class="sheet"><div class="table-wrap"><table class="data"><thead><tr><th>研究ID</th><th>分野</th><th>資料</th><th>内容</th><th>区分（仮）</th><th>関係する能力</th><th>ひも付く単元数</th></tr></thead><tbody>
+    ${R.map((r) => `<tr><td><b>${esc(r.id)}</b></td><td>${esc(r.field)}</td><td>${esc(r.source)}</td><td>${esc(r.title)}</td><td>${esc(r.grade)}</td><td>${r.abilities.join(' ')}</td><td>${used(r.id)}</td></tr>`).join('')}</tbody></table></div></section>
+    <section class="sheet"><h2>12能力と単元</h2><div class="table-wrap"><table class="data"><thead><tr><th>能力</th>${tiers.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>
+    ${D.study.abilities.map((a) => `<tr><td><b>${a.id}</b> ${esc(a.name)}</td>${tiers.map(([t]) => `<td>${(D.study[t] || []).filter((u) => u.abilities.includes(a.id)).map((u) => `${u.month}月 ${esc(u.title)}`).join('<br>') || '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+  },
   monitor(el, rerender) {
     const onlyNg = location.hash.includes('/ng');
     const ms = [...S.messages].sort((a, b) => b.t - a.t).filter((m) => !onlyNg || !detect(m.text).ok);
@@ -85,7 +231,7 @@ const views = {
 };
 
 boot({
-  id: 'honbu-kids', label: '本部（子ども会員）', who: () => '本部 管理者',
-  nav: [{ label: '子ども会員の管理', items: [['monitor', '全メッセージ監視'], ['queue', '公開承認キュー'], ['missions', 'ミッションの追加・編集'], ['badges', 'バッジ付与ルール'], ['survey', 'アンケート集計']] }],
+  id: 'honbu', label: '本部', who: () => '本部 管理者',
+  nav: [SITE_NAV.hq, { label: '子ども会員', items: [['members', '会員の登録・管理'], ['attend', '受講状況（一元管理）'], ['monitor', '全メッセージ監視'], ['queue', '公開承認キュー'], ['missions', 'ミッションの追加・編集'], ['badges', 'バッジ付与ルール'], ['survey', 'アンケート集計'], ['research', '教材の根拠（研究DB）']] }, SITE_NAV.room, SITE_NAV.learn, SITE_NAV.link],
   views,
 });

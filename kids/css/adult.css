@@ -5,3 +5,9 @@
 .main .cards .card h2{margin-top:0}
 mark{line-height:1.6}
 .main table.data{min-width:600px}
+.grid-kgi{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:0 0 10px}.grid-kgi label{display:flex;flex-direction:column;gap:3px;font-size:.9em}.grid-kgi select{padding:6px;border:1px solid #d8dde6;border-radius:6px}.kgiform textarea{width:100%}
+table.data.members td{white-space:nowrap}table.data.members td:last-child{white-space:normal}
+/* 受講状況の進み具合バー */
+.pbar{position:relative;min-width:110px;height:18px;background:#eef1f9;border-radius:4px;overflow:hidden}
+.pbar i{position:absolute;inset:0 auto 0 0;background:var(--teal,#1aa39a);border-radius:4px}
+.pbar span{position:relative;display:block;text-align:center;font-size:12px;line-height:18px;font-weight:700;color:var(--ink,#1b2236)}
