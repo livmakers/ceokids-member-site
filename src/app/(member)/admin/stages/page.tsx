@@ -14,7 +14,7 @@ export default async function AdminStages({ searchParams }: { searchParams: Prom
   const s = sp.edit ? (data ?? []).find((x) => x.id === sp.edit) : null;
   return (
     <>
-      <PageHead eyebrow="Admin / Stages" title="子どもの発表の場" lead="ビジネスコンテスト・発表会など、子どもたちが挑戦できる場を掲載します（本部主催・外部主催どちらも可）。" />
+      <PageHead eyebrow="本部管理" title="子どもの発表の場" lead="ビジネスコンテスト・発表会など、子どもたちが挑戦できる場を掲載します（本部主催・外部主催どちらも可）。" />
       <Flash msg={sp.msg} err={sp.err} />
       <section className="sheet reveal">
         <ul className="rows">{(data ?? []).map((x) => (

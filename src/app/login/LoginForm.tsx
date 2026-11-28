@@ -18,13 +18,13 @@ export default function LoginForm({ next }: { next?: string }) {
   );
   return (
     <form action={a1} className="stack">
-      <h2 className="mt0">ログイン</h2>
+      <div><h2>ログイン</h2><p className="muted mb0">本部から届いたメールアドレスとパスワードを入力してください。</p></div>
       {s1?.error && <div className="notice error">{s1.error}</div>}
       <input type="hidden" name="next" value={next || '/'} />
       <div className="field"><label htmlFor="email">メールアドレス</label><input id="email" name="email" type="email" required autoComplete="email" /></div>
       <div className="field"><label htmlFor="password">パスワード</label><input id="password" name="password" type="password" required autoComplete="current-password" /></div>
       <button type="submit" className="btn" disabled={p1}>{p1 ? '確認中…' : 'ログイン'}</button>
-      <button type="button" className="btn ghost small" onClick={() => setMode('reset')}>パスワードを忘れた方</button>
+      <button type="button" className="btn ghost" onClick={() => setMode('reset')}>パスワードを忘れた方</button>
     </form>
   );
 }

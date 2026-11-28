@@ -13,7 +13,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const { data: mine } = await supabase.from('inquiries').select('id,subject,status,created_at').eq('user_id', profile.id).order('created_at', { ascending: false }).limit(10);
   return (
     <>
-      <PageHead eyebrow="Contact" title="本部へ問い合わせ" lead="送信内容は本部（info@ceokidsacademy.com）に届きます。返信はご登録のメールアドレス宛てにお送りします。" />
+      <PageHead eyebrow="つながる" title="本部へ問い合わせ" lead="送信内容は本部（info@ceokidsacademy.com）に届きます。返信はご登録のメールアドレス宛てにお送りします。" />
       <Flash msg={sp.msg} err={sp.err} />
       <section className="sheet reveal">
         <form action={sendInquiry} className="stack">

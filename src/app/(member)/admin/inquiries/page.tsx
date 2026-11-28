@@ -14,7 +14,7 @@ export default async function AdminInquiries({ searchParams }: { searchParams: P
   const { data } = await q;
   return (
     <>
-      <PageHead eyebrow="Admin / Inquiries" title="問い合わせ" lead="送信と同時に info@ceokidsacademy.com にもメールで届きます（返信はメールで行ってください）。" />
+      <PageHead eyebrow="本部管理" title="問い合わせ" lead="送信と同時に info@ceokidsacademy.com にもメールで届きます（返信はメールで行ってください）。" />
       <div className="actions reveal" style={{ marginBottom: 16 }}>
         <a className={`tag ${!sp.s ? 'solid' : ''}`} href="/admin/inquiries">未対応</a><a className={`tag ${sp.s === 'done' ? 'solid' : ''}`} href="?s=done">対応済み</a><a className={`tag ${sp.s === 'all' ? 'solid' : ''}`} href="?s=all">すべて</a>
       </div>

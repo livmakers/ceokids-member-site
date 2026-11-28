@@ -12,7 +12,7 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
   const { data } = await supabase.from('articles').select('id,title,section,category,published,updated_at').order('section').order('sort');
   return (
     <>
-      <PageHead eyebrow="Admin / Articles" title="ノウハウ記事" lead="「集客ノウハウ」「ノウハウ共有」ページの記事を作成・更新します。" />
+      <PageHead eyebrow="本部管理" title="ノウハウ記事" lead="「集客ノウハウ」「ノウハウ共有」ページの記事を作成・更新します。" />
       <Flash msg={sp.msg} err={sp.err} />
       <section className="sheet reveal table-wrap">
         <table className="data"><thead><tr><th>掲載先</th><th>分類</th><th>タイトル</th><th>状態</th><th>更新</th></tr></thead>

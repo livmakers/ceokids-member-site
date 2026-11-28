@@ -17,7 +17,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
   const { data: posts } = await q;
   return (
     <>
-      <PageHead eyebrow="Board" title="掲示板" lead="本部からの連絡事項と、教室同士の情報共有の場です。" />
+      <PageHead eyebrow="教室運営" title="掲示板" lead="本部からの連絡事項と、教室同士の情報共有の場です。" />
       <Flash msg={sp.msg} err={sp.err} />
       <div className="actions reveal" style={{ marginBottom: 16 }}>
         <Link className={`tag ${!sp.c ? 'solid' : ''}`} href="/board">すべて</Link>

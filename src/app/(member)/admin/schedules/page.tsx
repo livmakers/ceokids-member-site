@@ -16,7 +16,7 @@ export default async function AdminSchedules({ searchParams }: { searchParams: P
   const missing = sp.classroom ? [] : (rooms ?? []).filter((r) => !entered.has(r.id));
   return (
     <>
-      <PageHead eyebrow="Admin / Schedules" title="全教室の開催日程" lead={`${fmtDate(today)} 〜 ${fmtDate(max)}｜${data?.length ?? 0}件`} />
+      <PageHead eyebrow="本部管理" title="全教室の開催日程" lead={`${fmtDate(today)} 〜 ${fmtDate(max)}｜${data?.length ?? 0}件`} />
       <form className="actions reveal" style={{ marginBottom: 16 }}>
         <select name="classroom" defaultValue={sp.classroom ?? ''} style={{ maxWidth: 360 }}><option value="">すべての教室</option>{(rooms ?? []).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
         <button className="btn small">絞り込む</button>

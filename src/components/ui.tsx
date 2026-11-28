@@ -7,11 +7,13 @@ export function FormatTag({ f }: { f?: string | null }) {
 
 export function PageHead({ eyebrow, title, lead, children }: { eyebrow: string; title: string; lead?: string; children?: React.ReactNode }) {
   return (
-    <header className="pagehead reveal">
-      <div className="eyebrow">{eyebrow}</div>
-      <h1>{title}</h1>
-      {lead && <p>{lead}</p>}
-      {children}
+    <header className="pagehead">
+      <div>
+        {/[^\x00-\x7F]/.test(eyebrow) && <div className="crumb">{eyebrow}</div>}
+        <h1>{title}</h1>
+        {lead && <p>{lead}</p>}
+      </div>
+      {children && <div>{children}</div>}
     </header>
   );
 }

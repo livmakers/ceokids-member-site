@@ -15,7 +15,7 @@ export default async function AdminMaterials({ searchParams }: { searchParams: P
   const m = sp.edit ? (data ?? []).find((x) => x.id === sp.edit) : null;
   return (
     <>
-      <PageHead eyebrow="Admin / Materials" title="SNS発信素材" lead="ビジネスコンテスト結果・メディア掲載など、各教室がSNSで使える画像・資料と投稿例文を配布します。" />
+      <PageHead eyebrow="本部管理" title="SNS発信素材" lead="ビジネスコンテスト結果・メディア掲載など、各教室がSNSで使える画像・資料と投稿例文を配布します。" />
       <Flash msg={sp.msg} err={sp.err} />
       <section className="sheet reveal">
         <ul className="rows">{(data ?? []).map((x) => (

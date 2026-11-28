@@ -27,7 +27,7 @@ export default async function AdminCourses({ searchParams }: { searchParams: Pro
   const { data } = await supabase.from('courses').select('*,classroom_courses(count)').order('sort');
   return (
     <>
-      <PageHead eyebrow="Admin / Courses" title="コース" lead="本部のコースマスタです。各教室への割り当ては「教室・アカウント」から行います。" />
+      <PageHead eyebrow="本部管理" title="コース" lead="本部のコースマスタです。各教室への割り当ては「教室・アカウント」から行います。" />
       <Flash msg={sp.msg} err={sp.err} />
       <section className="sheet reveal">
         <ul className="rows">{(data ?? []).map((c: any) => (

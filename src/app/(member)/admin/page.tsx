@@ -23,7 +23,7 @@ export default async function AdminHome() {
   ] as const;
   return (
     <>
-      <PageHead eyebrow="Admin" title="本部管理" lead="教室・アカウント、コース、一斉配信、契約書、コンテンツを管理します。" />
+      <PageHead eyebrow="本部管理" title="本部管理" lead="教室・アカウント、コース、一斉配信、契約書、コンテンツを管理します。" />
       <div className="figures reveal">
         <div><b>{c.count ?? 0}</b><span>登録教室</span></div>
         <div><b>{m.count ?? 0}</b><span>教室アカウント</span></div>
