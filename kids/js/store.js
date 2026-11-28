@@ -1,9 +1,12 @@
 // 端末の中だけに保存する「データの箱」（localStorage）。サーバーには送りません。
 import { D } from './data.js';
 import { daysAgo, dayKey, diffDays, rb, plain, uid } from './util.js';
+import { current, members, reloadMembers, stateKey, MKEY } from './members.js';
 
-const KEY = 'ceokids.kids.v1';
+// 会員ごとに別の保存場所（ceokids.kids.v1.<会員ID>）
+let KEY = 'ceokids.kids.v1';
 export let S = null;
+export let ME = null; // ログイン中の会員（本部が登録した名簿の1件）
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const at = (o) => { const x = { ...o }; if ('daysAgo' in x) { x.t = daysAgo(x.daysAgo); delete x.daysAgo; } return x; };
@@ -49,9 +52,13 @@ function seed() {
 }
 
 export function load() {
+  // ログイン中の会員。保護者・先生の確認用画面では、ログイン中（いなければ名簿の最初）の会員を表示する
+  ME = current() || members()?.list[0] || null;
+  KEY = ME ? stateKey(ME.id) : 'ceokids.kids.v1';
   try { const raw = localStorage.getItem(KEY); S = raw ? JSON.parse(raw) : null; } catch { S = null; }
   if (!S || S.v !== 1) { S = seed(); checkProgress(); save(); }
   if (!S.settings.tier) S.settings.tier = 'kids';
+  if (ME) fromMember();
   migrateKentei(); ensureStudy(); yearTick();
   syncTier();
   return S;
@@ -59,7 +66,15 @@ export function load() {
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* 保存できない環境でも表示は続ける */ } }
 export function reset() { try { localStorage.removeItem(KEY); } catch {} S = seed(); checkProgress(); save(); }
 // 他のタブ（保護者・先生・本部画面）で変わったら読み直す
-export function onExternalChange(fn) { window.addEventListener('storage', (e) => { if (e.key === KEY) { load(); fn(); } }); }
+export function onExternalChange(fn) { window.addEventListener('storage', (e) => { if (e.key === KEY || e.key === MKEY || e.key === 'ceokids.session.v1') { reloadMembers(); load(); fn(); } }); }
+// 名簿の登録内容（名前・学年・男女・受講コース）を反映する。学年は名簿が正（毎年4月1日に自動で繰り上げ）
+function fromMember() {
+  const m = ME; if (!S.memberOf || S.memberOf !== m.id) { S.memberOf = m.id; S.profile.nickname = m.name; }
+  S.profile.grade = { idx: m.grade.idx, year: m.grade.year };
+  S.member = { no: m.no, name: m.name, gender: m.gender, course: m.course };
+  const y = new Date(m.created || Date.now()); const ay = y.getMonth() >= 3 ? y.getFullYear() : y.getFullYear() - 1;
+  if (!S.joined || S.joined.year !== ay) S.joined = { year: ay, t: m.created || Date.now() };
+}
 
 // 文言：やさしい版／ふつう版を切り替え。{漢字|かんじ} はふりがなに。
 // パート：kids＝年長〜小3／junior＝小4〜小6／middle＝中学生／senior＝高校生／pro＝大学生・社会人

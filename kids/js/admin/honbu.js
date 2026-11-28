@@ -3,10 +3,78 @@ import { D } from '../data.js';
 import { S, save, kidName, allMissions, badgeN } from '../store.js';
 import { detect } from '../safety.js';
 import { boot, head, esc, P, fmtFull, flagHtml, statusTag, typeLabel, CAT_LABEL } from './common.js';
+import { members, saveMembers, addMember, removeMember, setPassword, genPassword, nextNo, byNo, GRADES, GENDERS, gradeNow, acadYear, nextPromotion, stateKey } from '../members.js';
+
+const SHORT = (i) => (i <= 3 ? 'しまコース' : i <= 6 ? 'スタンダード学習' : i <= 9 ? 'ビジネス基礎' : i <= 12 ? 'ビジネス応用' : '実務');
+const TIERNAME = (i) => (i <= 3 ? '年長〜小3（しまコース）' : i <= 6 ? '小4〜小6（スタンダード学習）' : i <= 9 ? '中学生（ビジネス基礎）' : i <= 12 ? '高校生（ビジネス応用）' : '大学生・社会人（実務）');
+let notice = ''; let editId = null; let delId = null;
 
 const TYPE_JA = { quiz: 'クイズ', estimate: 'ねだん予想', checklist: 'チェック', list: 'こまりごと', roulette: 'ルーレット', naming: 'ネーミング', story: '分岐ストーリー', text: '文章で考える', money: 'お金のミニゲーム', mood: 'こころ' };
 
 const views = {
+  members(el, rerender) {
+    const M = members(); const list = [...M.list].sort((a, b) => a.no.localeCompare(b.no));
+    const gsel = (name, v) => `<select name="${name}" required>${GRADES.map((g, i) => `<option value="${i}" ${i === v ? 'selected' : ''}>${g}</option>`).join('')}</select>`;
+    const csel = (name, v) => `<select name="${name}" required>${M.courses.map((c) => `<option ${c === v ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>`;
+    const rsel = (name, v) => GENDERS.map((g) => `<label style="margin-right:14px"><input type="radio" name="${name}" value="${g}" ${g === v ? 'checked' : ''} required> ${g}</label>`).join('');
+    el.innerHTML = `${head('本部（子ども会員）', '会員の登録・管理', `本部が子どもを登録し、会員番号と初期パスワードを教室・保護者に知らせる。会員は会員番号とパスワードでログインすると、自分の学年のサイトに入る（学年を自分で選ぶ画面はない）。学年は毎年4月1日に自動で1つ上がる（次回：${nextPromotion()}）。`)}
+    ${notice ? `<div class="notice">${notice}</div>` : ''}
+    <section class="sheet"><h2>新しい会員を登録</h2><form class="reg">
+      <div class="grid3"><div class="field"><label>名前</label><input type="text" name="name" required maxlength="20" placeholder="例：山田 花子"></div>
+        <div class="field"><label>会員番号</label><input type="text" name="no" required maxlength="20" value="${nextNo()}"></div>
+        <div class="field"><label>初期パスワード</label><div style="display:flex;gap:6px"><input type="text" name="pw" required minlength="4" maxlength="20" value="${genPassword()}"><button type="button" class="btn ghost small regen">作り直す</button></div></div></div>
+      <div class="grid3"><div class="field"><label>学年（${acadYear()}年度の学年）</label>${gsel('grade', 4)}</div>
+        <div class="field"><label>男女</label><div>${rsel('gender', '')}</div></div>
+        <div class="field"><label>受講コース</label>${csel('course', M.courses[0])}</div></div>
+      <p class="muted reg-tier"></p>
+      <button class="btn accent">登録する</button></form></section>
+    <section class="sheet"><h2>登録済みの会員（${list.length}人）</h2><div class="table-wrap"><table class="data members"><thead><tr><th>会員番号</th><th>名前</th><th>学年（今年度）</th><th>来年度</th><th>サイト</th><th>男女</th><th>受講コース</th><th>パスワード</th><th>操作</th></tr></thead><tbody>
+    ${list.map((m) => { const g = gradeNow(m); const ng = Math.min(GRADES.length - 1, g + 1);
+      if (editId === m.id) return `<tr><td>${esc(m.no)}</td><td colspan="8"><form class="edit" data-id="${m.id}" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <input type="text" name="name" value="${esc(m.name)}" required maxlength="20" style="width:160px"> ${gsel('grade', g)} <span>${rsel('gender', m.gender)}</span> ${csel('course', m.course)}
+        <button class="btn accent small">保存</button><button type="button" class="btn ghost small cancel">やめる</button></form></td></tr>`;
+      return `<tr><td><b>${esc(m.no)}</b>${m.demo ? ' <span class="tag muted">見本</span>' : ''}</td><td>${esc(m.name)}</td><td>${GRADES[g]}</td><td>${GRADES[ng]}</td><td>${SHORT(g)}</td><td>${esc(m.gender)}</td><td>${esc(m.course)}</td>
+        <td>${m.initial ? '<span class="tag offline">初期のまま</span>' : '<span class="tag online">変更済み</span>'}</td>
+        <td><div style="display:flex;flex-wrap:wrap;gap:4px;min-width:220px"><button class="btn ghost small" data-edit="${m.id}">編集</button> <button class="btn ghost small" data-reissue="${m.id}">パスワード再発行</button> <button class="btn ghost small" data-open="${m.id}">子どもの画面で確認</button> <button class="btn ${delId === m.id ? 'danger' : 'ghost'} small" data-del="${m.id}">${delId === m.id ? '本当に削除' : '削除'}</button></div></td></tr>`; }).join('')}
+    </tbody></table></div></section>
+    <section class="sheet"><h2>受講コースの選択肢</h2><p>${M.courses.map((c, i) => `<span class="tag" style="margin-right:6px">${esc(c)} <button class="btn ghost small" data-rmc="${i}" aria-label="${esc(c)}を削除" style="padding:0 6px">×</button></span>`).join('')}</p>
+      <form class="addc" style="display:flex;gap:8px"><input type="text" name="c" maxlength="30" placeholder="例：週1回・教室コース" required style="max-width:320px"><button class="btn small">追加</button></form>
+      <p class="muted">見本のコース名は仮のもの。実際のコース名に置きかえて使う。</p></section>`;
+    notice = '';
+    const f = el.querySelector('.reg');
+    const tierNote = () => { el.querySelector('.reg-tier').textContent = `→ ログインすると「${TIERNAME(+f.grade.value)}」のサイトに入る。`; };
+    f.grade.onchange = tierNote; tierNote();
+    f.querySelector('.regen').onclick = () => { f.pw.value = genPassword(); };
+    f.onsubmit = async (e) => {
+      e.preventDefault(); const no = f.no.value.trim();
+      if (byNo(no)) { notice = `会員番号 ${esc(no)} はすでに使われている。`; return rerender(); }
+      await addMember({ no, name: f.name.value.trim(), gradeIdx: +f.grade.value, gender: f.gender.value, course: f.course.value, password: f.pw.value });
+      notice = `<b>登録しました。</b>${esc(f.name.value)}さん　会員番号 <b>${esc(no)}</b>　初期パスワード <b>${esc(f.pw.value)}</b><br>この初期パスワードは今だけ表示される。教室・保護者に伝えること（はじめてのログインで本人が変更する）。`;
+      rerender();
+    };
+    el.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => { editId = b.dataset.edit; delId = null; rerender(); });
+    el.querySelector('.edit .cancel')?.addEventListener('click', () => { editId = null; rerender(); });
+    el.querySelector('.edit')?.addEventListener('submit', (e) => {
+      e.preventDefault(); const fm = e.currentTarget; const m = M.list.find((x) => x.id === fm.dataset.id);
+      m.name = fm.name.value.trim(); m.gender = fm.gender.value; m.course = fm.course.value;
+      if (+fm.grade.value !== gradeNow(m)) m.grade = { idx: +fm.grade.value, year: acadYear() };
+      saveMembers(); editId = null; notice = `${esc(m.name)}さんの登録内容を更新した。`; rerender();
+    });
+    el.querySelectorAll('[data-reissue]').forEach((b) => b.onclick = async () => {
+      const m = M.list.find((x) => x.id === b.dataset.reissue); const pw = genPassword(); await setPassword(m, pw, true);
+      notice = `${esc(m.name)}さん（${esc(m.no)}）の新しい初期パスワード：<b>${esc(pw)}</b>（今だけ表示。次のログインで本人が変更する）`; rerender();
+    });
+    el.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => {
+      try { localStorage.setItem('ceokids.session.v1', JSON.stringify({ id: b.dataset.open, t: Date.now(), staff: true })); } catch {}
+      window.open('index.html#/home', '_blank');
+    });
+    el.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => {
+      if (delId !== b.dataset.del) { delId = b.dataset.del; return rerender(); }
+      const m = M.list.find((x) => x.id === delId); removeMember(delId); delId = null; notice = `${esc(m.name)}さんを削除した。`; rerender();
+    });
+    el.querySelectorAll('[data-rmc]').forEach((b) => b.onclick = () => { if (M.courses.length <= 1) return; M.courses.splice(+b.dataset.rmc, 1); saveMembers(); rerender(); });
+    el.querySelector('.addc').onsubmit = (e) => { e.preventDefault(); const c = e.currentTarget.c.value.trim(); if (c && !M.courses.includes(c)) { M.courses.push(c); saveMembers(); } rerender(); };
+  },
   research(el) {
     const R = D.research.items; const tiers = [['junior', '小4〜小6'], ['middle', '中学生'], ['senior', '高校生'], ['pro', '大学生・社会人']];
     const used = (id) => tiers.map(([t, l]) => `${l} ${(D.study[t] || []).filter((u) => u.research.includes(id)).length}`).join('／');
@@ -96,6 +164,6 @@ const views = {
 
 boot({
   id: 'honbu-kids', label: '本部（子ども会員）', who: () => '本部 管理者',
-  nav: [{ label: '子ども会員の管理', items: [['monitor', '全メッセージ監視'], ['queue', '公開承認キュー'], ['missions', 'ミッションの追加・編集'], ['badges', 'バッジ付与ルール'], ['survey', 'アンケート集計']] }, { label: '教育研究', items: [['research', '教材の根拠（研究DB）']] }],
+  nav: [{ label: '子ども会員の管理', items: [['members', '会員の登録・管理'], ['monitor', '全メッセージ監視'], ['queue', '公開承認キュー'], ['missions', 'ミッションの追加・編集'], ['badges', 'バッジ付与ルール'], ['survey', 'アンケート集計']] }, { label: '教育研究', items: [['research', '教材の根拠（研究DB）']] }],
   views,
 });

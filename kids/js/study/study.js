@@ -9,6 +9,7 @@ import { esc, fmt, fmtFull } from '../util.js';
 import { J, pct, PASS, md, mName, val, bar, medal, card, h, DAY, sr, myTasks, nextUnit, mastery, TASK_STATUS, abilityName, worldName,
   stepsOf, order, reviewsDue, reviewLabel, kgiLatest, kgiFirst } from './common.js';
 import { lab, money, biz, present, compound } from './lab.js';
+import { changePassword } from '../login.js';
 
 const STEP = () => D.study.steps;
 function unitState(u) {
@@ -262,18 +263,23 @@ function storyCase(el, c) {
 function account(el) {
   const gi = gradeIdx();
   el.innerHTML = `${h('アカウント', '')}
-  ${card(`<label class="field"><span>表示名（ニックネーム）</span><input class="kin nick" maxlength="12" value="${esc(S.profile.nickname)}"><small>本名は使わないでください。</small></label>
-    <label class="field"><span>学年</span><select class="kin grade">${GRADES.map((g, i) => `<option value="${i}" ${i === gi ? 'selected' : ''}>${g}</option>`).join('')}</select><small>学年に合わせてコースが自動で決まり、毎年4月に進級します（現在：${COURSE[tier()]}）。</small></label>
+  ${card(`<h2>会員情報</h2><table class="stable"><tbody>
+      <tr><th>名前</th><td>${esc(S.member?.name || '')}</td></tr><tr><th>会員番号</th><td>${esc(S.member?.no || '')}</td></tr>
+      <tr><th>学年</th><td>${GRADES[gi] ?? ''}（${COURSE[tier()]}）</td></tr><tr><th>男女</th><td>${esc(S.member?.gender || '')}</td></tr>
+      <tr><th>受講コース</th><td>${esc(S.member?.course || '')}</td></tr><tr><th>教室</th><td>${esc(S.classroom)}</td></tr></tbody></table>
+    <p class="muted">${J('登録内容は本部が管理しています。学年は毎年4月1日に自動で上がり、学年に合ったコースに切り替わります。', '登録内容は本部が管理している。学年は毎年4月1日に自動で上がり、学年に合ったコースに切り替わる。')}</p>`)}
+  ${card(`<label class="field"><span>表示名（ニックネーム）</span><input class="kin nick" maxlength="12" value="${esc(S.profile.nickname)}"></label>
     <label class="field"><span>興味のあること（MY PROFILE）</span><input class="kin interest" maxlength="60" value="${esc(S.profile.interest || '')}"></label>
-    <label class="field"><span>教室</span><input class="kin" value="${esc(S.classroom)}" disabled></label>
     <button class="kbtn save">保存</button>`)}
-  ${card(`<p class="muted">プレビューのデータは、この端末のブラウザの中だけに保存されています。</p><button class="kbtn sub small reset">サンプルの最初の状態に戻す</button>`, 'cream')}`;
+  ${card(`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="kbtn sub small chpw">パスワードを変更</button><button class="kbtn sub small logout">ログアウト</button></div>
+    <p class="muted">プレビューのデータは、この端末のブラウザの中だけに保存されています。</p><button class="kbtn sub small reset">サンプルの最初の状態に戻す</button>`, 'cream')}`;
   el.querySelector('.save').onclick = async () => {
     const nick = val(el, '.nick'); const it = val(el, '.interest'); if (!nick) return; if (!(await guard([nick, it], 'プロフィール'))) return;
     S.profile.nickname = nick; S.profile.interest = it; save(); toast('保存しました。'); document.dispatchEvent(new CustomEvent('kids:update'));
   };
-  el.querySelector('.grade').onchange = (e) => { setGrade(+e.target.value); document.dispatchEvent(new CustomEvent('kids:settings')); };
   el.querySelector('.reset').onclick = () => { reset(); document.dispatchEvent(new CustomEvent('kids:settings')); location.hash = '#/home'; };
+  el.querySelector('.logout').onclick = () => document.dispatchEvent(new CustomEvent('kids:logout'));
+  el.querySelector('.chpw').onclick = () => changePassword(() => { location.hash = '#/account'; document.dispatchEvent(new CustomEvent('kids:settings')); }, false);
 }
 
 const R = (render) => ({ render });

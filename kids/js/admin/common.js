@@ -2,6 +2,7 @@
 import { D, loadData } from '../data.js';
 import { S, load, onExternalChange, kidName } from '../store.js';
 import { demoBar } from '../bar.js';
+import { ensureMembers } from '../members.js';
 import { detect, CAT_LABEL } from '../safety.js';
 import { esc, plain, fmtFull } from '../util.js';
 
@@ -12,7 +13,7 @@ export { esc, kidName, fmtFull, detect, CAT_LABEL };
 export async function boot({ id, label, who, nav, views }) {
   demoBar(id);
   const root = document.getElementById('root');
-  try { await loadData(); } catch {
+  try { await loadData(); await ensureMembers(); } catch {
     root.innerHTML = '<main class="main"><div class="notice error">データを読み込めませんでした。GitHub Pages かローカルのWebサーバーで開いてください。</div></main>'; return;
   }
   load();
