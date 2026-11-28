@@ -1,6 +1,6 @@
 // ホーム＝「じぶんの島」：あいさつ・今日のひとこと・ミッション・コイン・連続来島・島マップ
 import { D } from '../data.js';
-import { S, T, Tp, tier, totalStars, currentKyu } from '../store.js';
+import { S, T, Tp, tier, totalStars, currentKyu, adult, medalOf } from '../store.js';
 import { icon, islandMap } from '../art.js';
 import { talk, t2 } from '../ui.js';
 import { todays } from './forest.js';
@@ -21,11 +21,11 @@ export function render(el) {
   const places = D.places.places;
   el.innerHTML = `
   ${talk(v.welcomeBack ? 'surprise' : 'happy', `${v.welcomeBack ? T('home.welcomeback') + '<br>' : ''}${esc(S.profile.nickname)}${t2('さん', 'さん')}、${T(greetKey())}`)}
-  <div class="stats"${tier() === 'senior' ? ' style="grid-template-columns:repeat(4,1fr)"' : ''}>
+  <div class="stats"${adult() ? ' style="grid-template-columns:repeat(4,1fr)"' : ''}>
     <div class="stat">${icon('coin', { size: 30 })}<b>${S.coins}</b><span>${T('home.coins')}</span></div>
     <div class="stat">${icon('sprout', { size: 30 })}<b>${v.streak}${T('home.days')}</b><span>${T('home.streak')}</span></div>
     <div class="stat">${icon('island', { size: 30 })}<b>${v.total}${T('home.days')}</b><span>${T('home.total')}</span></div>
-    ${tier() === 'senior' ? `<div class="stat"><b>${currentKyu() ? currentKyu() + '級' : '—'}</b><span>CEOキッズ検定</span></div>` : ''}
+    ${adult() ? `<div class="stat"><b>${currentKyu() ? Tp(medalOf().name) + currentKyu() + '級' : '—'}</b><span>CEOキッズ検定</span></div>` : ''}
   </div>
   <section class="kcard egg"><h2 style="font-size:1em;margin:0 0 4px">${T('home.word')}</h2><p style="font-size:1.12em;margin:0"><b>${T(q)}</b></p></section>
   <section class="kcard mint"><div class="row between"><h2 style="font-size:1em;margin:0">${T('home.mission')}</h2>${allDone ? `<span class="tag mint">${t2('ぜんぶ クリア！', 'すべてクリア！')}</span>` : ''}</div>

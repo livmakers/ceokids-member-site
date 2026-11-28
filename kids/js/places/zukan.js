@@ -1,13 +1,13 @@
 // 8. しっぱい図鑑：しっぱい談と学びをコレクション（「失敗は、成長のための最高の教材です。」）
 import { D } from '../data.js';
-import { S, T, save } from '../store.js';
+import { S, T, save, forTier } from '../store.js';
 import { icon } from '../art.js';
 import { phead, talk, reward, t2, val } from '../ui.js';
 import { guard, modal, sound } from '../fx.js';
 import { esc, rb, fmt } from '../util.js';
 
 export function render(el) {
-  const F = D.content.failures; const seen = S.zukanSeen;
+  const F = D.content.failures.filter(forTier); const seen = S.zukanSeen;
   el.innerHTML = `${phead('zukan')}
   <section class="kcard peach center"><p style="font-family:var(--hand);font-size:1.25em;margin:0">${t2('「しっぱいは、せいちょうの ための さいこうの きょうざいです。」', '「{失敗|しっぱい}は、{成長|せいちょう}のための{最高|さいこう}の{教材|きょうざい}です。」')}</p></section>
   ${talk('normal', t2(`カードを ひらくと ずかんに のるよ（${seen.length}/${F.length}）`, `カードを{開|ひら}くと{図鑑|ずかん}に{載|の}るよ（${seen.length}/${F.length}）`), true)}

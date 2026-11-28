@@ -1,6 +1,6 @@
 // 子ども画面の入口：画面の枠（上の帯・ヘッダー・下のタブ）と、場所の切り替え（#/home など）
 import { D, loadData } from './data.js';
-import { S, T, Tp, load, visit, unreadCount, checkProgress, onExternalChange, TIERS, setTier } from './store.js';
+import { S, T, Tp, save, load, visit, unreadCount, checkProgress, onExternalChange, TIERS, GRADES, gradeIdx, setGrade, tierOfGrade, adult, TIER_ORDER } from './store.js';
 import { icon } from './art.js';
 import { me } from './ui.js';
 import { demoBar } from './bar.js';
@@ -26,7 +26,8 @@ const TABS = [['home', 'island', 'tab.home'], ['forest', 'forest', 'tab.forest']
 function applySettings() {
   const b = document.body;
   b.classList.toggle('mode-easy', S.settings.mode !== 'std' && S.settings.tier === 'kids');
-  ['kids', 'junior', 'senior'].forEach((t) => b.classList.toggle('tier-' + t, S.settings.tier === t));
+  TIER_ORDER.forEach((t) => b.classList.toggle('tier-' + t, S.settings.tier === t));
+  if (S.settings.tier === 'pro') b.classList.add('tier-senior'); // 大学生・社会人は高校生の見た目をベースにする
   b.classList.toggle('no-furi', !S.settings.furi);
   b.classList.toggle('still', !!S.settings.still);
   document.documentElement.lang = 'ja';
@@ -34,7 +35,7 @@ function applySettings() {
 
 function header() {
   const n = unreadCount();
-  const face = S.settings.tier === 'senior' ? `<span aria-hidden="true" style="width:40px;height:40px;border-radius:50%;background:#082579;color:#fff;display:grid;place-items:center;font-weight:700">${esc(S.profile.nickname.slice(0, 1))}</span>` : me('normal', 44);
+  const face = adult() ? `<span aria-hidden="true" style="width:40px;height:40px;border-radius:50%;background:#082579;color:#fff;display:grid;place-items:center;font-weight:700">${esc(S.profile.nickname.slice(0, 1))}</span>` : me('normal', 44);
   $('#khead').innerHTML = `<a class="me" href="#/note" aria-label="マイページ">${face}<span><b>${esc(S.profile.nickname)}</b><small>${T('app.title')}</small></span></a>
     <span class="sp"></span>
     <span class="coin-chip" aria-label="コイン ${S.coins}">${icon('coin', { size: 26 })}<span>${S.coins}</span></span>
@@ -58,8 +59,10 @@ function photo(route) {
 }
 
 function route() {
+  if (!S.profile.grade) return onboarding();
   const [, r = 'home', sub] = (location.hash || '#/home').split('/');
   const mod = ROUTES[r] || home;
+  const got = checkProgress(); // パートが変わった直後なども、表示の前に級を確定させる
   const view = $('#view');
   view.classList.remove('view-in'); void view.offsetWidth; view.classList.add('view-in');
   mod.render(view, sub);
@@ -69,14 +72,33 @@ function route() {
   document.title = `${p ? Tp(p.name) + '｜' : ''}CEOキッズ 会員サイト（${TIERS[S.settings.tier]}・プレビュー）`;
   window.scrollTo({ top: 0 });
   view.focus({ preventScroll: true });
+  if (got.length) celebrate(got, D).then(header);
 }
 
+// プレビュー用：学年を切り替えると、パートが自動で変わる様子を確かめられる
 function tierSwitch() {
-  const el = document.createElement('div'); el.className = 'tier-switch'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'パート切替（プレビュー用）');
-  const draw = () => { el.innerHTML = `<span>パート切替（プレビュー用）：</span>${Object.entries(TIERS).map(([k, v]) => `<button data-t="${k}" aria-pressed="${S.settings.tier === k}">${v}</button>`).join('')}`; };
-  el.addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; setTier(b.dataset.t); draw(); applySettings(); location.hash = '#/home'; route(); });
+  const el = document.createElement('div'); el.className = 'tier-switch'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', '学年切替（プレビュー用）');
+  const draw = () => {
+    const gi = gradeIdx();
+    el.innerHTML = `<label>プレビュー：学年 <select aria-label="学年">${gi == null ? '<option value="">未登録</option>' : ''}${GRADES.map((g, i) => `<option value="${i}" ${i === gi ? 'selected' : ''}>${g}</option>`).join('')}</select></label>
+      <span>→ パート：<b>${TIERS[S.settings.tier]}</b>（自動）</span><button type="button" class="redo">学年選びからやり直す</button>`;
+  };
+  el.addEventListener('change', (e) => { if (e.target.value === '') return; setGrade(+e.target.value); draw(); applySettings(); location.hash = '#/home'; route(); });
+  el.addEventListener('click', (e) => { if (!e.target.closest('.redo')) return; delete S.profile.grade; save(); draw(); route(); });
   document.querySelector('.demo-bar').after(el); draw();
   document.addEventListener('kids:settings', draw);
+  document.addEventListener('kids:grade', draw);
+}
+
+// 最初の1回だけ：学年を選ぶ（本番では保護者がアカウント登録時に入力）
+function onboarding() {
+  const view = $('#view');
+  $('#tabbar').innerHTML = ''; $('#khead').innerHTML = '';
+  view.innerHTML = `<section class="kcard center" style="margin-top:16px">${me('happy', 110)}
+    <h1>ようこそ！ / Welcome</h1><p>いまの がくねんを えらんでね<br><small class="muted">学年に合わせて、画面と内容が自動で切り替わります。毎年4月に自動で進級します。</small></p>
+    <div class="grid3" style="margin-top:12px">${GRADES.map((g, i) => `<button class="kbtn ${({ kids: '', junior: 'sky', senior: 'mint', pro: 'sky' })[tierOfGrade(i)]} small" data-g="${i}" style="width:100%">${g}</button>`).join('')}</div>
+    <p class="muted" style="margin-top:14px">年長〜小3：やさしい島コース ／ 小4〜中3：スタンダードコース ／ 高校生以上：ビジネスコース</p></section>`;
+  view.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => { setGrade(+b.dataset.g); applySettings(); document.dispatchEvent(new CustomEvent('kids:grade')); location.hash = '#/home'; route(); });
 }
 
 async function main() {

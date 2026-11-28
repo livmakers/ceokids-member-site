@@ -1,5 +1,5 @@
 // 演出：効果音（Web Audioで生成・初期OFF）、紙吹雪、トースト、モーダル、安全チェックの案内
-import { S, T, save } from './store.js';
+import { S, T, save, adult, medalOf } from './store.js';
 import { mascot } from './art.js';
 import { detect } from './safety.js';
 import { reduced, esc } from './util.js';
@@ -21,7 +21,7 @@ export function sound(kind = 'tap') {
 }
 
 export function confetti() {
-  if (reduced() || document.body.classList.contains('still') || document.body.classList.contains('tier-senior')) return;
+  if (reduced() || document.body.classList.contains('still') || adult()) return;
   const box = document.createElement('div'); box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
   const colors = ['#f28520', '#ffd54a', '#8fdcae', '#f5a3b4', '#7cc0f0', '#fff'];
   for (let i = 0; i < 70; i++) {
@@ -83,11 +83,11 @@ export async function guard(texts, where) {
 export async function celebrate(got, D) {
   for (const g of got) {
     confetti(); sound('badge');
-    const title = g.kind === 'badge' ? T(g.b.name) : `CEOキッズ${(S.settings.mode === 'std' || S.settings.tier === 'senior') ? '検定' : 'けんてい'} ${g.kyu}${(S.settings.mode === 'std' || S.settings.tier === 'senior') ? '級' : 'きゅう'}`;
+    const title = g.kind === 'badge' ? T(g.b.name) : `CEOキッズ${(S.settings.mode === 'std' || adult()) ? '検定' : 'けんてい'} ${medalOf(g.tier)?.name ? T(medalOf(g.tier).name) : ''}${g.kyu}${(S.settings.mode === 'std' || adult()) ? '級' : 'きゅう'}`;
     await modal(`<div class="center">${mascot('cheer', { size: 120, wear: S.wearing, color: bodyColor(D) })}
-      <h2>${g.kind === 'badge' ? T('badge.get') : ((S.settings.mode === 'std' || S.settings.tier === 'senior') ? '合格おめでとう！' : 'ごうかく おめでとう！')}</h2>
+      <h2>${g.kind === 'badge' ? T('badge.get') : ((S.settings.mode === 'std' || adult()) ? '合格おめでとう！' : 'ごうかく おめでとう！')}</h2>
       <p style="font-size:1.2em"><b>${title}</b></p>
-      <button class="kbtn" data-close="ok">${(S.settings.mode === 'std' || S.settings.tier === 'senior') ? 'やったね！' : 'やったね！'}</button></div>`);
+      <button class="kbtn" data-close="ok">${(S.settings.mode === 'std' || adult()) ? 'やったね！' : 'やったね！'}</button></div>`);
   }
 }
 export const bodyColor = (D) => D.content.avatarColors.find((c) => c.id === S.profile.color)?.body;

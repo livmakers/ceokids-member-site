@@ -1,15 +1,15 @@
 // 4. ミニ会社：社名・商品・値段・仕入れを決めて「今日のお店」を回す。お金と経営のしくみを体験。
 import { D } from '../data.js';
-import { S, T, Tp, save, tier } from '../store.js';
+import { S, T, Tp, save, tier, adult } from '../store.js';
 import { icon, mascot } from '../art.js';
 import { phead, talk, reward, t2, me, back } from '../ui.js';
 import { guard, sound, toast, confetti, bodyColor } from '../fx.js';
 import { esc, clamp, fmt } from '../util.js';
 
-const yen = (n) => `${n}${(S.settings.mode === 'std' || S.settings.tier === 'senior') ? '円' : 'えん'}`;
+const yen = (n) => `${n}${(S.settings.mode === 'std' || adult()) ? '円' : 'えん'}`;
 const P = (id) => D.shop.products.find((p) => p.id === id);
 // 小4以上は「固定費（場所代）」も入れて、売れても赤字になる仕組みを学ぶ（ゲーム用の数字）
-const FIXED = { kids: 0, junior: 200, senior: 400 };
+const FIXED = { kids: 0, junior: 200, senior: 400, pro: 600 };
 
 function ensure() {
   if (!S.company) S.company = { name: '', product: 'lemonade', quality: 'normal', price: 120, stock: 20, money: D.shop.startMoney, days: [] };
@@ -21,7 +21,7 @@ export function render(el, sub) {
   const c = ensure(); const p = P(c.product); const cost = p.cost[c.quality];
   el.innerHTML = `${phead('company')}
   <section class="kcard peach center">
-    <div class="row" style="justify-content:center;align-items:flex-end;gap:0">${tier() === 'senior' ? '' : me('happy', 80)}<div>${shopArt()}</div></div>
+    <div class="row" style="justify-content:center;align-items:flex-end;gap:0">${adult() ? '' : me('happy', 80)}<div>${shopArt()}</div></div>
     <h2 style="margin:0">${c.name ? esc(c.name) : t2('（かいしゃの なまえを きめよう）', '（{会社|かいしゃ}の{名前|なまえ}を{決|き}めよう）')}</h2>
     <p style="margin:0">${t2('かいしゃの おかね', '{会社|かいしゃ}のお{金|かね}')}：<b>${yen(c.money)}</b> <small class="muted">（${t2('ゲームの おかね', 'ゲームのお{金|かね}')}）</small></p></section>
   <section class="kcard"><h2>${t2('きょうの おみせの けいかく', '{今日|きょう}のお{店|みせ}の{計画|けいかく}')}</h2>

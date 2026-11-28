@@ -1,6 +1,6 @@
 // 5. ふりかえりの泉：学んだこと／おどろいたこと／つぎにやること → 成長アルバム・10年後への手紙
 import { D } from '../data.js';
-import { S, T, save, mine } from '../store.js';
+import { S, T, save, mine, tier } from '../store.js';
 import { phead, talk, reward, t2, p2, val } from '../ui.js';
 import { guard, cheer, sound } from '../fx.js';
 import { esc, fmt } from '../util.js';
@@ -12,9 +12,7 @@ export function render(el, sub) {
   ${talk('normal', t2('きょうの じゅぎょうは どうだった？ スタンプだけでも OK だよ。', '{今日|きょう}の{授業|じゅぎょう}はどうだった？スタンプだけでもOKだよ。'))}
   <section class="kcard sky">
     <p><b>${t2('いまの きもち', '{今|いま}の{気持|きも}ち')}</b></p><div class="choice stamps">${D.content.reflectStamps.map((s) => `<button aria-pressed="false" style="font-size:1.4em" aria-label="スタンプ ${s}">${s}</button>`).join('')}</div><p></p>
-    <label class="field"><span>① ${t2('まなんだ こと', '{学|まな}んだこと')}</span><input class="kin" data-k="learned" maxlength="80"></label>
-    <label class="field"><span>② ${t2('おどろいた こと', 'おどろいたこと')}</span><input class="kin" data-k="surprised" maxlength="80"></label>
-    <label class="field"><span>③ ${t2('つぎに やる こと', '{次|つぎ}にやること')}</span><input class="kin" data-k="next" maxlength="80"></label>
+    ${(D.content.reflectQ?.[tier()] || D.content.reflectQ.kids).map((q, n) => `<label class="field"><span>${'①②③'[n]} ${T(q.l)}</span><input class="kin" data-k="${q.k}" maxlength="80"></label>`).join('')}
     <details><summary><b>${t2('じゅぎょうの アンケート（えらぶだけ）', '{授業|じゅぎょう}のアンケート（{選|えら}ぶだけ）')}</b></summary>
       <p>${t2('じゅぎょうは たのしかった？', '{授業|じゅぎょう}は{楽|たの}しかった？')}</p><div class="choice sat">${[1, 2, 3, 4, 5].map((n) => `<button aria-pressed="false" data-n="${n}" aria-label="${n}">${'★'.repeat(n)}</button>`).join('')}</div>
       <p>${t2('やってみたい こと', 'やってみたいこと')}</p><div class="choice wants">${D.content.surveyWants.map((w) => `<button aria-pressed="false">${esc(w)}</button>`).join('')}</div></details>

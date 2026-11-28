@@ -1,15 +1,15 @@
 // 7. ロールモデル館：起業家の「子どもの頃のおはなし」絵本風カード（すべて架空のサンプル）
 import { D } from '../data.js';
-import { S, T, save } from '../store.js';
+import { S, T, save, forTier, pick } from '../store.js';
 import { icon } from '../art.js';
 import { phead, talk, reward, t2 } from '../ui.js';
 import { rb } from '../util.js';
 
 export function render(el, sub) {
-  const R = D.content.rolemodels;
+  const R = D.content.rolemodels.filter(forTier);
   if (sub) return book(el, R.find((r) => r.id === sub));
   el.innerHTML = `${phead('museum')}
-  ${talk('think', t2('しゃちょうたちも むかしは こどもだった。どんな こどもだったのかな？', '{社長|しゃちょう}たちも{昔|むかし}は{子|こ}どもだった。どんな{子|こ}どもだったのかな？'), true)}
+  ${talk('think', t2('しゃちょうたちも むかしは こどもだった。どんな こどもだったのかな？', '{社長|しゃちょう}たちも{昔|むかし}は{子|こ}どもだった。どんな{子|こ}どもだったのかな？', '経営者が「何に気づき、どう動いたか」を読み解こう。'), true)}
   <div class="grid2">${R.map((r) => `<a class="kcard ${r.color} center" href="#/museum/${r.id}" style="margin:0;text-decoration:none;color:inherit">${icon(r.icon, { size: 64 })}<b style="display:block;line-height:1.4">${T(r.who)}</b>
     ${r.kind === 'senpai' ? `<span class="tag orange">${t2('せんぱい キッズ', '{先輩|せんぱい}キッズ')}</span>` : `<span class="tag">${t2('えほん', '{絵本|えほん}')}</span>`} ${S.storiesRead.includes(r.id) ? '<span class="tag mint">✓</span>' : ''}</a>`).join('')}</div>
   <p class="muted center">${t2('ここの おはなしは、かくうの じんぶつの サンプルです。', 'ここのおはなしは、{架空|かくう}の{人物|じんぶつ}のサンプルです。')}</p>`;
@@ -17,7 +17,7 @@ export function render(el, sub) {
 
 function book(el, r) {
   if (!r) { location.hash = '#/museum'; return; }
-  const pages = [[t2('こどもの ころ', '{子|こ}どもの{頃|ころ}'), r.child], [t2('おおきな できごと', '{大|おお}きな{出来事|できごと}'), r.turn], [t2('どうしたか', 'どうしたか'), r.learn], [t2('ひとこと', 'ひとこと'), { e: `「${r.word.e}」`, s: `「${r.word.s}」` }]];
+  const pages = [[t2('こどもの ころ', '{子|こ}どもの{頃|ころ}'), r.child], [t2('おおきな できごと', '{大|おお}きな{出来事|できごと}'), r.turn], [t2('どうしたか', 'どうしたか'), r.learn], [t2('ひとこと', 'ひとこと'), `「${pick(r.word)}」`]];
   let i = 0;
   const draw = async () => {
     el.innerHTML = `<a class="back" href="#/museum">← ${t2('ロールモデルかんに もどる', 'ロールモデル{館|かん}に{戻|もど}る')}</a>

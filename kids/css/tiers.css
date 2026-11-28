@@ -63,3 +63,4 @@ body.tier-senior .tag{border-radius:4px}
 .tier-switch{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px 10px;background:#fff7ee;border-bottom:1px solid #f6d3ad;font-size:13px;font-family:"BIZ UDPGothic",sans-serif}
 .tier-switch button{border:1px solid #f6d3ad;background:#fff;border-radius:99px;padding:3px 12px;min-height:32px;cursor:pointer;font:inherit;font-weight:700;color:#7a3d06}
 .tier-switch button[aria-pressed="true"]{background:#f28520;color:#fff;border-color:#f28520}
+.tier-switch select{font:inherit;padding:3px 6px;border:1px solid #f6d3ad;border-radius:6px;min-height:32px;background:#fff}

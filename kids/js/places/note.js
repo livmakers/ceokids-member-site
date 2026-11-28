@@ -1,6 +1,6 @@
 // 12. ぼうけんノート（マイページ）：バッジ・コイン履歴・成長アルバム・ニックネーム/アバター・表示切替
 import { D } from '../data.js';
-import { S, T, save, reset, mine, badgeN, metrics, TIERS, setTier } from '../store.js';
+import { S, T, save, reset, mine, badgeN, metrics, TIERS, GRADES, gradeIdx, setGrade, adult, yearsIn } from '../store.js';
 import { icon, mascot } from '../art.js';
 import { phead, talk, t2, val } from '../ui.js';
 import { guard, toast, sound } from '../fx.js';
@@ -11,7 +11,7 @@ export function render(el) {
   const refl = mine(S.reflections).sort((a, b) => b.t - a.t).slice(0, 6);
   el.innerHTML = `${phead('note')}
   <section class="kcard center">${mascot('happy', { size: 110, wear: S.wearing, color: D.content.avatarColors.find((c) => c.id === S.profile.color)?.body })}
-    <h2 style="margin:0">${esc(S.profile.nickname)}</h2><p class="muted">${esc(S.classroom)}</p></section>
+    <h2 style="margin:0">${esc(S.profile.nickname)}</h2><p class="muted">${esc(S.classroom)}・${t2(`CEOキッズ ${yearsIn()}ねんめ`, `CEOキッズ${yearsIn()}{年目|ねんめ}`, `在籍${yearsIn()}年目`)}</p><p style="margin:0"><a class="kbtn small sub" href="#/kentei">${t2('メダルの たなを みる', 'メダルの{棚|たな}を{見|み}る', 'メダルと級を確認する')}</a></p></section>
   <section class="kcard egg"><h2>${t2('バッジ', 'バッジ')}（${Object.keys(S.badges).length}/${D.badges.badges.length}）</h2>
     <div class="grid3">${D.badges.badges.map((b) => { const got = S.badges[b.id]; const have = Math.min(m[b.rule.key] || 0, badgeN(b));
       return `<div class="kcard ${got ? b.color : 'cream'} center" style="margin:0;padding:10px 6px;box-shadow:none;${got ? '' : 'opacity:.75'}"><div style="${got ? '' : 'filter:grayscale(1)'}">${icon(b.icon, { size: 46 })}</div><b style="display:block;font-size:.8em;line-height:1.4">${T(b.name)}</b><small style="font-size:.7em">${got ? fmt(got) : `${have}/${badgeN(b)}`}</small></div>`; }).join('')}</div></section>
@@ -20,8 +20,8 @@ export function render(el) {
     <div class="field"><span>${t2('メブの いろ', 'メブの{色|いろ}')}</span><div class="choice colors">${D.content.avatarColors.map((c) => `<button aria-pressed="${S.profile.color === c.id}" data-c="${c.id}"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:${c.body};border:2px solid #5a3d2b;vertical-align:-2px"></span> ${esc(c.name)}</button>`).join('')}</div></div>
     <button class="kbtn wide savep">${T('common.save')}</button></section>
   <section class="kcard sky"><h2>${t2('ひょうじの せってい', '{表示|ひょうじ}の{設定|せってい}')}</h2>
-    <div class="field"><span>${t2('パート', 'パート', 'パート')}</span><div class="choice">${Object.entries(TIERS).map(([k, v]) => `<button aria-pressed="${S.settings.tier === k}" data-tier="${k}">${v}</button>`).join('')}</div><small>${t2('ほんばんでは がくねんに あわせて きまります', '{本番|ほんばん}では{学年|がくねん}に{合|あ}わせて{自動|じどう}で{決|き}まります', '本番では学年に合わせて自動で決まります')}</small></div>
-    ${S.settings.tier === 'senior' ? '' : `<div class="field"><span>${t2('もじ', '{文字|もじ}')}</span><div class="choice">
+    <div class="field"><span>${t2('がくねん', '{学年|がくねん}', '学年')}</span><select class="kin grade">${GRADES.map((g, i) => `<option value="${i}" ${i === gradeIdx() ? 'selected' : ''}>${g}</option>`).join('')}</select><small>${t2('がくねんで コースが きまるよ', '{学年|がくねん}でコースが{自動|じどう}で{決|き}まるよ', '学年に合わせてコースが自動で決まります')}（${TIERS[S.settings.tier]}）</small></div>
+    ${adult() ? '' : `<div class="field"><span>${t2('もじ', '{文字|もじ}')}</span><div class="choice">
       <button aria-pressed="${S.settings.mode === 'easy'}" data-set="mode" data-v="easy">${t2('やさしい ひょうじ', 'やさしい{表示|ひょうじ}')}</button>
       <button aria-pressed="${S.settings.mode === 'std'}" data-set="mode" data-v="std">${t2('ふつう ひょうじ', 'ふつう{表示|ひょうじ}')}</button></div></div>`}
     <div class="field"><span>${t2('ふりがな', 'ふりがな')}</span><div class="choice"><button aria-pressed="${S.settings.furi}" data-set="furi" data-v="1">ON</button><button aria-pressed="${!S.settings.furi}" data-set="furi" data-v="0">OFF</button></div></div>
@@ -44,6 +44,6 @@ export function render(el) {
     const k = b.dataset.set; S.settings[k] = k === 'mode' ? b.dataset.v : b.dataset.v === '1';
     save(); sound('tap'); document.dispatchEvent(new CustomEvent('kids:settings')); render(el);
   });
-  el.querySelectorAll('[data-tier]').forEach((b) => b.onclick = () => { setTier(b.dataset.tier); document.dispatchEvent(new CustomEvent('kids:settings')); });
+  el.querySelector('.grade').onchange = (e) => { setGrade(+e.target.value); document.dispatchEvent(new CustomEvent('kids:settings')); };
   el.querySelector('.reset').onclick = () => { reset(); document.dispatchEvent(new CustomEvent('kids:settings')); location.hash = '#/home'; };
 }
