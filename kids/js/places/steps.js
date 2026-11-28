@@ -14,7 +14,7 @@ export function render(el, sub) {
   const data = D.steps;
   let n = 0;
   el.innerHTML = `${phead('steps')}
-  ${talk('cheer', t2(`いま ほしは ${totalStars()}こ／36こ。きのうの じぶんより 1ぽ ずつ！`, `{今|いま}、{星|ほし}は${totalStars()}{個|こ}／36{個|こ}。きのうの{自分|じぶん}より1{歩|ぽ}ずつ！`))}
+  ${talk('cheer', t2(`いま ほしは ${totalStars()}こ／36こ。きのうの じぶんより 1ぽ ずつ！`, `{今|いま}、{星|ほし}は${totalStars()}{個|こ}／36{個|こ}。きのうの{自分|じぶん}より1{歩|ぽ}ずつ！`, `現在の星は${totalStars()}／36。実践の記録をメンターが確認すると星が増えます。`))}
   <div class="trail">
   ${data.groups.map((g) => `<section class="kcard ${colorOf[g.color]}"><h2>${T(g.name)}</h2>
     <ol class="klist" style="list-style:none">${data.steps.filter((s) => s.group === g.id).map((s) => { n++; const x = st(s.id); const pending = S.stepRequests.some((r) => r.kid === 'me' && r.step === s.id);

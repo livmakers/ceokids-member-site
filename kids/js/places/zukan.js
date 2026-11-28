@@ -12,7 +12,7 @@ export function render(el) {
   <section class="kcard peach center"><p style="font-family:var(--hand);font-size:1.25em;margin:0">${t2('「しっぱいは、せいちょうの ための さいこうの きょうざいです。」', '「{失敗|しっぱい}は、{成長|せいちょう}のための{最高|さいこう}の{教材|きょうざい}です。」')}</p></section>
   ${talk('normal', t2(`カードを ひらくと ずかんに のるよ（${seen.length}/${F.length}）`, `カードを{開|ひら}くと{図鑑|ずかん}に{載|の}るよ（${seen.length}/${F.length}）`), true)}
   <div class="grid2">${F.map((f, n) => `<button class="kcard ${seen.includes(f.id) ? 'cream' : ''} center card-f" data-id="${f.id}" style="margin:0;border:0;cursor:pointer;font:inherit">
-    <small class="muted">No.${String(n + 1).padStart(2, '0')}</small><div>${icon(f.icon, { size: 56 })}</div><b>${seen.includes(f.id) ? rb(f.title) : '？？？'}</b></button>`).join('')}</div><p></p>
+    <small class="muted">No.${String(n + 1).padStart(2, '0')}</small><div>${icon(f.icon, { size: 56 })}</div><b>${seen.includes(f.id) ? T(f.title) : '？？？'}</b></button>`).join('')}</div><p></p>
   <section class="kcard"><h2>${t2('じぶんの しっぱい ずかん', '{自分|じぶん}のしっぱい{図鑑|ずかん}')}</h2>
     <p class="muted">${t2('ここに かいた ことは じぶんと せんせいだけが みられるよ', 'ここに{書|か}いたことは{自分|じぶん}と{先生|せんせい}だけが{見|み}られるよ')}</p>
     <label class="field"><span>${t2('どんな しっぱい？', 'どんな{失敗|しっぱい}？')}</span><input class="kin" data-k="story" maxlength="80"></label>
@@ -22,7 +22,7 @@ export function render(el) {
   el.querySelectorAll('.card-f').forEach((b) => b.onclick = async () => {
     const f = F.find((x) => x.id === b.dataset.id);
     if (!S.zukanSeen.includes(f.id)) { S.zukanSeen.push(f.id); save(); sound('ok'); }
-    await modal(`<div class="center">${icon(f.icon, { size: 80 })}<h2>${rb(f.title)}</h2></div><p><b>${t2('しっぱい', '{失敗|しっぱい}')}：</b>${rb(f.story)}</p><p class="kcard mint" style="box-shadow:none"><b>${t2('まなび', '{学|まな}び')}：</b>${rb(f.learn)}</p><p class="muted">${t2('かくうの サンプルです', '{架空|かくう}のサンプルです')}</p><button class="kbtn wide" data-close="1">${T('common.close')}</button>`);
+    await modal(`<div class="center">${icon(f.icon, { size: 80 })}<h2>${T(f.title)}</h2></div><p><b>${t2('しっぱい', '{失敗|しっぱい}')}：</b>${T(f.story)}</p><p class="kcard mint" style="box-shadow:none"><b>${t2('まなび', '{学|まな}び')}：</b>${T(f.learn)}</p><p class="muted">${t2('かくうの サンプルです', '{架空|かくう}のサンプルです')}</p><button class="kbtn wide" data-close="1">${T('common.close')}</button>`);
     render(el);
   });
   el.querySelector('.go').onclick = async () => {

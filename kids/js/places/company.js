@@ -1,13 +1,15 @@
 // 4. ミニ会社：社名・商品・値段・仕入れを決めて「今日のお店」を回す。お金と経営のしくみを体験。
 import { D } from '../data.js';
-import { S, T, Tp, save } from '../store.js';
+import { S, T, Tp, save, tier } from '../store.js';
 import { icon, mascot } from '../art.js';
 import { phead, talk, reward, t2, me, back } from '../ui.js';
 import { guard, sound, toast, confetti, bodyColor } from '../fx.js';
 import { esc, clamp, fmt } from '../util.js';
 
-const yen = (n) => `${n}${S.settings.mode === 'std' ? '円' : 'えん'}`;
+const yen = (n) => `${n}${(S.settings.mode === 'std' || S.settings.tier === 'senior') ? '円' : 'えん'}`;
 const P = (id) => D.shop.products.find((p) => p.id === id);
+// 小4以上は「固定費（場所代）」も入れて、売れても赤字になる仕組みを学ぶ（ゲーム用の数字）
+const FIXED = { kids: 0, junior: 200, senior: 400 };
 
 function ensure() {
   if (!S.company) S.company = { name: '', product: 'lemonade', quality: 'normal', price: 120, stock: 20, money: D.shop.startMoney, days: [] };
@@ -19,7 +21,7 @@ export function render(el, sub) {
   const c = ensure(); const p = P(c.product); const cost = p.cost[c.quality];
   el.innerHTML = `${phead('company')}
   <section class="kcard peach center">
-    <div class="row" style="justify-content:center;align-items:flex-end;gap:0">${me('happy', 80)}<div>${shopArt()}</div></div>
+    <div class="row" style="justify-content:center;align-items:flex-end;gap:0">${tier() === 'senior' ? '' : me('happy', 80)}<div>${shopArt()}</div></div>
     <h2 style="margin:0">${c.name ? esc(c.name) : t2('（かいしゃの なまえを きめよう）', '（{会社|かいしゃ}の{名前|なまえ}を{決|き}めよう）')}</h2>
     <p style="margin:0">${t2('かいしゃの おかね', '{会社|かいしゃ}のお{金|かね}')}：<b>${yen(c.money)}</b> <small class="muted">（${t2('ゲームの おかね', 'ゲームのお{金|かね}')}）</small></p></section>
   <section class="kcard"><h2>${t2('きょうの おみせの けいかく', '{今日|きょう}のお{店|みせ}の{計画|けいかく}')}</h2>
@@ -32,7 +34,7 @@ export function render(el, sub) {
   <div class="result"></div>
   ${c.days.length ? history(c) : ''}
   <section class="kcard egg"><div class="row between"><div><h2 style="margin:0">${t2('コインで かざりを かう', 'コインで{飾|かざ}りを{買|か}う')}</h2><small class="muted">${t2('ミッションで もらった コインが つかえるよ', 'ミッションでもらったコインが{使|つか}えるよ')}</small></div><a class="kbtn small" href="#/company/shop">${t2('おみせやさんへ', 'ショップへ')}</a></div></section>
-  <section class="kcard cream"><b>${t2('おかねの しくみ', 'お{金|かね}のしくみ')}</b><p style="margin:0">${t2('うりあげ（うれた おかね） − げんか（しいれの おかね） ＝ りえき（のこる おかね）', '{売上|うりあげ}（{売|う}れたお{金|かね}）−{原価|げんか}（{仕入|しい}れのお{金|かね}）＝{利益|りえき}（{残|のこ}るお{金|かね}）')}</p></section>`;
+  <section class="kcard cream"><b>${t2('おかねの しくみ', 'お{金|かね}のしくみ')}</b><p style="margin:0">${tier() === 'kids' ? t2('うりあげ（うれた おかね） − げんか（しいれの おかね） ＝ りえき（のこる おかね）', '{売上|うりあげ}（{売|う}れたお{金|かね}）−{原価|げんか}（{仕入|しい}れのお{金|かね}）＝{利益|りえき}（{残|のこ}るお{金|かね}）') : t2(null, `{売上|うりあげ}−{原価|げんか}＝{粗利|あらり}、{粗利|あらり}−{固定費|こていひ}（1{日|にち}${FIXED.junior}{円|えん}）＝{利益|りえき}`, `売上−売上原価＝売上総利益、売上総利益−固定費（1日${FIXED.senior}円）＝営業利益`)}</p></section>`;
   const upd = () => { const pp = P(c.product); el.querySelector('.pv').textContent = yen(c.price); el.querySelector('.sv').textContent = c.stock; el.querySelector('.cv').textContent = yen(pp.cost[c.quality] * c.stock); };
   el.querySelector('[data-k=price]').oninput = (e) => { c.price = +e.target.value; upd(); };
   el.querySelector('[data-k=stock]').oninput = (e) => { c.stock = +e.target.value; upd(); };
@@ -61,9 +63,9 @@ async function openShop(el) {
   const factor = clamp(1.5 - 0.85 * r, 0, 1.3);
   const demand = Math.max(0, Math.round(34 * w.mul * factor + (Math.random() * 6 - 3)));
   const sold = Math.min(c.stock, demand);
-  const sales = sold * c.price; const profit = sales - cost;
+  const sales = sold * c.price; const fixed = FIXED[tier()]; const gross = sales - cost; const profit = gross - fixed;
   c.money += profit;
-  const day = { t: Date.now(), w: w.id, price: c.price, stock: c.stock, demand, sold, sales, cost, profit, product: c.product };
+  const day = { t: Date.now(), w: w.id, price: c.price, stock: c.stock, demand, sold, sales, cost, fixed, profit, product: c.product };
   c.days.push(day); c.days = c.days.slice(-30); save();
   const tips = [];
   if (c.price <= p.cost[c.quality]) tips.push(t2('ねだんが げんかより やすいと、うれるほど おかねが へっちゃう。', '{値段|ねだん}が{原価|げんか}より{安|やす}いと、{売|う}れるほどお{金|かね}が{減|へ}っちゃう。'));
@@ -72,18 +74,20 @@ async function openShop(el) {
   if (demand > c.stock) tips.push(t2(`うりきれ！ あと ${demand - c.stock}にん かいたかったよ。もっと しいれても よかったかも。`, `{売|う}り{切|き}れ！あと${demand - c.stock}{人|にん}{買|か}いたかったよ。もっと{仕入|しい}れてもよかったかも。`));
   else if (c.stock - sold >= c.stock * 0.3) tips.push(t2(`${c.stock - sold}${p.unit} うれのこった。しいれすぎると げんかが むだに なるよ。`, `${c.stock - sold}${p.unit}{売|う}れ{残|のこ}った。{仕入|しい}れすぎると{原価|げんか}がむだになるよ。`));
   if (c.quality === 'special') tips.push(t2('こだわりの ざいりょうで、たかくても かいたい ひとが ふえたよ。', 'こだわりの{材料|ざいりょう}で、{高|たか}くても{買|か}いたい{人|ひと}が{増|ふ}えたよ。'));
+  if (fixed && gross > 0 && profit < 0) tips.push(t2(null, '{粗利|あらり}は出たけれど、{固定費|こていひ}を{払|はら}うと{赤字|あかじ}。もっと{売|う}る{数|かず}を{増|ふ}やすか、{値段|ねだん}を{見直|みなお}そう。', '粗利は出ていますが固定費を回収できていません。販売数（損益分岐点）か価格を見直しましょう。'));
   if (!tips.length && profit > 0) tips.push(t2('いい バランス！ ねだんと しいれが ぴったり。', 'いいバランス！{値段|ねだん}と{仕入|しい}れがぴったり。'));
   const coinsGet = 2 + (profit > 0 ? Math.min(20, Math.ceil(profit / 150)) : 0);
   sound(profit > 0 ? 'coin' : 'soft'); if (profit > 0) confetti();
   const unit = 50; // コイン1まい＝50えん（絵グラフ）
-  const pic = (v, color) => { const n = Math.min(30, Math.round(Math.abs(v) / unit)); return `<span aria-hidden="true" style="letter-spacing:-2px;color:${color}">${'●'.repeat(n) || '·'}</span>`; };
+  const pic = (v, color) => { const n = Math.min(30, Math.round(Math.abs(v) / unit)); return `<span aria-hidden="true" style="letter-spacing:-2px;color:${color};word-break:break-all;display:inline-block;max-width:100%">${'●'.repeat(n) || '·'}</span>`; };
   render(el);
   el.querySelector('.result').innerHTML = `<section class="kcard ${profit >= 0 ? 'mint' : 'peach'}">
     <h2>${t2('きょうの けっか', '{今日|きょう}の{結果|けっか}')}（${T(w)}）</h2>
     <p>${t2('おきゃくさん', 'お{客|きゃく}さん')} ${demand}${t2('にん', '{人|にん}')}／${t2('うれた かず', '{売|う}れた{数|かず}')} ${sold}${esc(p.unit)}</p>
     <div class="pg"><p style="margin:0"><b>${t2('うりあげ', '{売上|うりあげ}')}</b> ${yen(sales)}<br>${pic(sales, '#f28520')}</p>
     <p style="margin:0"><b>${t2('げんか', '{原価|げんか}')}</b> ${yen(cost)}<br>${pic(cost, '#7cc0f0')}</p>
-    <p style="margin:0"><b>${t2('りえき', '{利益|りえき}')}</b> <b style="font-size:1.3em;color:${profit >= 0 ? 'var(--mint-ink)' : 'var(--peach-ink)'}">${profit >= 0 ? '+' : ''}${yen(profit)}</b><br>${pic(profit, profit >= 0 ? '#3fae7a' : '#e8706a')}</p>
+    ${fixed ? `<p style="margin:0"><b>${t2(null, '{固定費|こていひ}（{場所代|ばしょだい}）', '固定費（家賃など）')}</b> ${yen(fixed)}　<small class="muted">${t2(null, '{粗利|あらり}', '売上総利益')} ${yen(gross)}</small></p>` : ''}
+    <p style="margin:0"><b>${fixed ? t2(null, '{利益|りえき}（{固定費|こていひ}を{引|ひ}いた{後|あと}）', '営業利益') : t2('りえき', '{利益|りえき}')}</b> <b style="font-size:1.3em;color:${profit >= 0 ? 'var(--mint-ink)' : 'var(--peach-ink)'}">${profit >= 0 ? '+' : ''}${yen(profit)}</b><br>${pic(profit, profit >= 0 ? '#3fae7a' : '#e8706a')}</p>
     <small class="muted">● = ${yen(unit)}</small></div>
     ${talk(profit >= 0 ? 'happy' : 'cheer', tips.join('<br>') + (profit < 0 ? '<br>' + t2('マイナスの ひも だいじな けいけん！ つぎは どこを かえる？', 'マイナスの{日|ひ}も{大切|たいせつ}な{経験|けいけん}！{次|つぎ}はどこを{変|か}える？') : ''), true)}</section>`;
   await reward(coinsGet, 'ミニかいしゃの えいぎょう');

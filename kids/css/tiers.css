@@ -1,0 +1,65 @@
+/* パートごとの見た目
+   tier-kids   ＝年長〜小3：パステルの島・手書き風見出し・大きな文字（components.css の標準）
+   tier-junior ＝小4〜中3：落ち着いた配色・ゴシック見出し・マスコットは控えめ
+   tier-senior ＝高校生以上：既存の会員サイトに近いビジネス調（紺×オレンジ）・マスコットなし */
+
+/* ---------- 小4〜中3 ---------- */
+body.tier-junior{--fs:16px;--tap:46px;--r:16px;--r-s:12px;--cream:#f7f6f2;--cream-2:#f1efe8;--ink:#2b2f38;--ink-2:#4d5361;--ink-3:#6c7383;--line:#e4e2da;
+  --mint:#e9f6f0;--peach:#fbeef0;--sky:#eaf3fc;--egg:#fbf5df;--shadow:0 1px 2px rgba(30,40,60,.06),0 6px 18px rgba(30,40,60,.06);--shadow-s:0 1px 2px rgba(30,40,60,.06),0 3px 8px rgba(30,40,60,.05)}
+body.tier-junior h1,body.tier-junior h2,body.tier-junior h3{font-family:var(--font);font-weight:700;letter-spacing:.01em}
+body.tier-junior h1{font-size:1.4em}body.tier-junior h2{font-size:1.15em}
+body.tier-junior .bg-layer{background:var(--cream)}
+body.tier-junior .bg-layer::after{opacity:.18}
+body.tier-junior .kcard.mint,body.tier-junior .kcard.peach,body.tier-junior .kcard.sky,body.tier-junior .kcard.egg{border-left:4px solid var(--edge,#ccc)}
+body.tier-junior .kcard.mint{--edge:#5cc196}body.tier-junior .kcard.peach{--edge:#ee9aab}body.tier-junior .kcard.sky{--edge:#7fb6ea}body.tier-junior .kcard.egg{--edge:#e8c44f}
+body.tier-junior .kbtn{border-radius:12px;box-shadow:0 2px 0 #c66510}
+body.tier-junior .kbtn.sub{box-shadow:0 0 0 1px var(--line) inset}
+body.tier-junior .talk .m{width:52px}
+body.tier-junior .talk .bub{font-weight:500;border-radius:14px}
+body.tier-junior .stat b{font-family:var(--font);font-weight:700}
+body.tier-junior .tabbar nav{border-radius:18px 18px 0 0}
+body.tier-junior .phead .ic{width:56px;height:56px;border-radius:16px}
+body.tier-junior .phead .ic svg{width:44px;height:44px}
+
+/* ---------- 高校生以上 ---------- */
+body.tier-senior{--fs:15.5px;--tap:44px;--r:10px;--r-s:8px;--cream:#f3f5f8;--cream-2:#eef1f6;--ink:#1d2433;--ink-2:#4a5468;--ink-3:#7a8397;--line:#e1e5ec;
+  --mint:#e7f6f4;--peach:#fef3e8;--sky:#eef1f9;--egg:#fff8e6;--orange-ink:#a3540c;
+  --font:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;--hand:var(--font);
+  --shadow:none;--shadow-s:none;letter-spacing:.01em}
+body.tier-senior h1,body.tier-senior h2,body.tier-senior h3{font-family:var(--font);font-weight:700}
+body.tier-senior h1{font-size:1.45em}body.tier-senior h2{font-size:1.08em}
+body.tier-senior .bg-layer{background:var(--cream)}
+body.tier-senior .bg-layer::after{display:none}
+body.tier-senior .bg-photo.on{opacity:.06}
+body.tier-senior .kcard{border:1px solid var(--line);background:#fff}
+body.tier-senior .kcard.mint,body.tier-senior .kcard.peach,body.tier-senior .kcard.sky,body.tier-senior .kcard.egg,body.tier-senior .kcard.cream{background:#fff;border-left:4px solid var(--edge,#082579)}
+body.tier-senior .kcard.mint{--edge:#12a795}body.tier-senior .kcard.peach{--edge:#f28520}body.tier-senior .kcard.sky{--edge:#082579}body.tier-senior .kcard.egg{--edge:#e0a800}
+body.tier-senior .kbtn{border-radius:8px;box-shadow:none;font-size:.95em}
+body.tier-senior .kbtn:active{transform:translateY(1px)}
+body.tier-senior .kbtn.sub{border:1px solid var(--line);box-shadow:none}
+body.tier-senior .kbtn.mint{background:#0b6e62}body.tier-senior .kbtn.sky{background:#082579}
+body.tier-senior .back{box-shadow:none;border:1px solid var(--line)}
+body.tier-senior .stat{border:1px solid var(--line);text-align:left;padding:12px 14px}
+body.tier-senior .stat b{font-family:"Inter",var(--font);font-size:1.6em}
+body.tier-senior .stat svg{display:none}
+body.tier-senior .coin-chip,body.tier-senior .icon-btn{box-shadow:none;border:1px solid var(--line)}
+body.tier-senior .khead{background:var(--cream)}
+body.tier-senior .tabbar nav{border-radius:0;box-shadow:0 -1px 0 var(--line)}
+body.tier-senior .tabbar a svg{filter:saturate(.55)}
+body.tier-senior .tabbar a[aria-current="page"]{background:#eef1f9;color:#082579}
+body.tier-senior .phead .ic{width:48px;height:48px;border-radius:10px;box-shadow:none;border:1px solid var(--line)}
+body.tier-senior .phead .ic svg{width:36px;height:36px;filter:saturate(.6)}
+body.tier-senior .klist .ic{border-radius:10px}
+body.tier-senior .klist .ic svg{filter:saturate(.6)}
+body.tier-senior .klist>li{border-bottom:1px solid var(--line)}
+body.tier-senior .choice button,body.tier-senior .pill,body.tier-senior .opt{border-radius:8px;border-width:1px}
+body.tier-senior .kin{border-radius:8px;border-width:1px}
+body.tier-senior .tag{border-radius:4px}
+/* 高校生以上はマスコットの代わりに「メンターのひとこと」 */
+.note-coach{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:.95em}
+.note-coach b.lb{flex:none;font-size:.78em;color:var(--orange-ink);background:var(--peach);border-radius:4px;padding:1px 8px;margin-top:2px}
+
+/* パート切替（プレビュー用） */
+.tier-switch{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px 10px;background:#fff7ee;border-bottom:1px solid #f6d3ad;font-size:13px;font-family:"BIZ UDPGothic",sans-serif}
+.tier-switch button{border:1px solid #f6d3ad;background:#fff;border-radius:99px;padding:3px 12px;min-height:32px;cursor:pointer;font:inherit;font-weight:700;color:#7a3d06}
+.tier-switch button[aria-pressed="true"]{background:#f28520;color:#fff;border-color:#f28520}

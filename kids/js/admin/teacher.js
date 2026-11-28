@@ -1,6 +1,6 @@
 // 先生画面（子ども対応）：担当の子ども一覧／ふりかえり・アイデアへのコメント返信（テンプレ付き）／ステップ達成の承認／メッセージ返信
 import { D } from '../data.js';
-import { S, save, kidName, ideaStage } from '../store.js';
+import { S, save, kidName, ideaStage, TIERS } from '../store.js';
 import { detect } from '../safety.js';
 import { boot, head, esc, P, fmtFull, flagHtml } from './common.js';
 
@@ -14,9 +14,9 @@ const STAGE = ['たね', '芽', 'つぼみ', '花'];
 const views = {
   kids(el) {
     el.innerHTML = `${head('先生（子ども対応）', '担当の子ども', `${esc(S.classroom)} ／ ${esc(S.teacher)}。表示名はニックネームのみです。`)}
-    <section class="sheet"><div class="table-wrap"><table class="data"><thead><tr><th>ニックネーム</th><th>区分</th><th>ふりかえり</th><th>アイデア</th><th>未返信の連絡</th><th>承認待ち</th></tr></thead><tbody>
+    <section class="sheet"><div class="table-wrap"><table class="data"><thead><tr><th>ニックネーム</th><th>パート</th><th>ふりかえり</th><th>アイデア</th><th>未返信の連絡</th><th>承認待ち</th></tr></thead><tbody>
     ${S.kids.map((k) => { const msgs = S.messages.filter((m) => m.kid === k.id).sort((a, b) => a.t - b.t); const last = msgs[msgs.length - 1];
-      return `<tr><td><b>${esc(kidName(k.id))}</b>${k.id === 'me' ? ' <span class="tag muted">この端末の子ども</span>' : ''}</td><td>${esc(k.band)}</td><td>${S.reflections.filter((r) => r.kid === k.id).length}</td><td>${S.ideas.filter((r) => r.kid === k.id).length}</td>
+      return `<tr><td><b>${esc(kidName(k.id))}</b>${k.id === 'me' ? ' <span class="tag muted">この端末の子ども</span>' : ''}</td><td>${esc(k.id === 'me' ? TIERS[S.settings.tier || 'kids'] : k.band)}</td><td>${S.reflections.filter((r) => r.kid === k.id).length}</td><td>${S.ideas.filter((r) => r.kid === k.id).length}</td>
       <td>${last && last.from === 'kid' ? '<span class="tag warn">あり</span>' : '—'}</td><td>${S.stepRequests.filter((r) => r.kid === k.id).length || '—'}</td></tr>`; }).join('')}</tbody></table></div></section>`;
   },
   comments(el, rerender) {

@@ -1,6 +1,6 @@
 // 12. ぼうけんノート（マイページ）：バッジ・コイン履歴・成長アルバム・ニックネーム/アバター・表示切替
 import { D } from '../data.js';
-import { S, T, save, reset, mine, badgeN, metrics } from '../store.js';
+import { S, T, save, reset, mine, badgeN, metrics, TIERS, setTier } from '../store.js';
 import { icon, mascot } from '../art.js';
 import { phead, talk, t2, val } from '../ui.js';
 import { guard, toast, sound } from '../fx.js';
@@ -20,9 +20,10 @@ export function render(el) {
     <div class="field"><span>${t2('メブの いろ', 'メブの{色|いろ}')}</span><div class="choice colors">${D.content.avatarColors.map((c) => `<button aria-pressed="${S.profile.color === c.id}" data-c="${c.id}"><span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:${c.body};border:2px solid #5a3d2b;vertical-align:-2px"></span> ${esc(c.name)}</button>`).join('')}</div></div>
     <button class="kbtn wide savep">${T('common.save')}</button></section>
   <section class="kcard sky"><h2>${t2('ひょうじの せってい', '{表示|ひょうじ}の{設定|せってい}')}</h2>
-    <div class="field"><span>${t2('もじ', '{文字|もじ}')}</span><div class="choice">
+    <div class="field"><span>${t2('パート', 'パート', 'パート')}</span><div class="choice">${Object.entries(TIERS).map(([k, v]) => `<button aria-pressed="${S.settings.tier === k}" data-tier="${k}">${v}</button>`).join('')}</div><small>${t2('ほんばんでは がくねんに あわせて きまります', '{本番|ほんばん}では{学年|がくねん}に{合|あ}わせて{自動|じどう}で{決|き}まります', '本番では学年に合わせて自動で決まります')}</small></div>
+    ${S.settings.tier === 'senior' ? '' : `<div class="field"><span>${t2('もじ', '{文字|もじ}')}</span><div class="choice">
       <button aria-pressed="${S.settings.mode === 'easy'}" data-set="mode" data-v="easy">${t2('やさしい ひょうじ', 'やさしい{表示|ひょうじ}')}</button>
-      <button aria-pressed="${S.settings.mode === 'std'}" data-set="mode" data-v="std">${t2('ふつう ひょうじ', 'ふつう{表示|ひょうじ}')}</button></div></div>
+      <button aria-pressed="${S.settings.mode === 'std'}" data-set="mode" data-v="std">${t2('ふつう ひょうじ', 'ふつう{表示|ひょうじ}')}</button></div></div>`}
     <div class="field"><span>${t2('ふりがな', 'ふりがな')}</span><div class="choice"><button aria-pressed="${S.settings.furi}" data-set="furi" data-v="1">ON</button><button aria-pressed="${!S.settings.furi}" data-set="furi" data-v="0">OFF</button></div></div>
     <div class="field"><span>${t2('こうかおん（ちいさく なるよ）', '{効果音|こうかおん}（{小|ちい}さく{鳴|な}るよ）')}</span><div class="choice"><button aria-pressed="${S.settings.sound}" data-set="sound" data-v="1">ON</button><button aria-pressed="${!S.settings.sound}" data-set="sound" data-v="0">OFF</button></div></div>
     <div class="field"><span>${t2('うごき', '{動|うご}き')}</span><div class="choice"><button aria-pressed="${!S.settings.still}" data-set="still" data-v="0">${t2('うごく', '{動|うご}く')}</button><button aria-pressed="${!!S.settings.still}" data-set="still" data-v="1">${t2('とめる', '{止|と}める')}</button></div></div></section>
@@ -43,5 +44,6 @@ export function render(el) {
     const k = b.dataset.set; S.settings[k] = k === 'mode' ? b.dataset.v : b.dataset.v === '1';
     save(); sound('tap'); document.dispatchEvent(new CustomEvent('kids:settings')); render(el);
   });
+  el.querySelectorAll('[data-tier]').forEach((b) => b.onclick = () => { setTier(b.dataset.tier); document.dispatchEvent(new CustomEvent('kids:settings')); });
   el.querySelector('.reset').onclick = () => { reset(); document.dispatchEvent(new CustomEvent('kids:settings')); location.hash = '#/home'; };
 }

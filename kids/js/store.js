@@ -19,7 +19,7 @@ function seed() {
     classroom: s.classroom, teacher: s.teacher,
     kids: s.kids,
     profile: { nickname: s.kids[0].nickname, color: 'cream' },
-    settings: { mode: 'easy', furi: true, sound: false },
+    settings: { tier: 'kids', mode: 'easy', furi: true, sound: false },
     coins: me.coins,
     coinLog: me.coinLog.map(at),
     visits: { last: dayKey(new Date(daysAgo(me.visits.daysAgo))), streak: me.visits.streak, total: me.visits.total, welcomeBack: false },
@@ -51,6 +51,7 @@ function seed() {
 export function load() {
   try { const raw = localStorage.getItem(KEY); S = raw ? JSON.parse(raw) : null; } catch { S = null; }
   if (!S || S.v !== 1) { S = seed(); checkProgress(); save(); }
+  if (!S.settings.tier) S.settings.tier = 'kids';
   return S;
 }
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* 保存できない環境でも表示は続ける */ } }
@@ -59,13 +60,26 @@ export function reset() { try { localStorage.removeItem(KEY); } catch {} S = see
 export function onExternalChange(fn) { window.addEventListener('storage', (e) => { if (e.key === KEY) { load(); fn(); } }); }
 
 // 文言：やさしい版／ふつう版を切り替え。{漢字|かんじ} はふりがなに。
-export function T(x) {
+// パート：kids＝年長〜小3／junior＝小4〜中3／senior＝高校生以上
+export const TIERS = { kids: '年長〜小3', junior: '小4〜中3', senior: '高校生以上' };
+export const tier = () => S?.settings.tier || 'kids';
+// 文言のキー：e＝やさしい版、s＝ふつう版、a＝高校生以上の版（無ければ s → e の順に使う）
+const textKey = () => tier() === 'senior' ? 'a' : (S?.settings.mode === 'std' ? 's' : 'e');
+export function pick(x) {
   if (x == null) return '';
   if (typeof x === 'string') x = D.copy?.[x] ?? x;
-  if (typeof x === 'object') x = S?.settings.mode === 'std' ? (x.s ?? x.e) : (x.e ?? x.s);
-  return rb(x);
+  if (typeof x !== 'object') return String(x);
+  const k = textKey();
+  return k === 'a' ? (x.a ?? x.s ?? x.e) : k === 's' ? (x.s ?? x.e) : (x.e ?? x.s);
 }
-export const Tp = (x) => plain(typeof x === 'string' ? (D.copy?.[x] ? (S.settings.mode === 'std' ? D.copy[x].s : D.copy[x].e) : x) : (S.settings.mode === 'std' ? x.s ?? x.e : x.e ?? x.s));
+export function setTier(t) {
+  S.settings.tier = t; S.settings.mode = t === 'kids' ? 'easy' : 'std'; S.settings.furi = t === 'kids'; save();
+}
+// 文言：パートと表示切替に合わせて選ぶ。{漢字|かんじ} はふりがなに。
+export const T = (x) => rb(pick(x));
+export const Tp = (x) => plain(pick(x));
+// その子のパート向けか（tiers が無いものは全パート共通）
+export const forTier = (item) => !item.tiers || item.tiers.includes(tier());
 
 export const kidName = (id) => id === 'me' ? S.profile.nickname : (S.kids.find((k) => k.id === id)?.nickname ?? '？');
 
@@ -118,7 +132,7 @@ export function metrics() {
 
 // 本部が追加・お休みにしたミッションを反映した一覧
 export function allMissions() {
-  return [...D.missions.missions, ...S.admin.customMissions].filter((m) => !S.admin.missionOff.includes(m.id));
+  return [...D.missions.missions, ...S.admin.customMissions].filter((m) => !S.admin.missionOff.includes(m.id) && forTier(m));
 }
 export const badgeN = (b) => S.admin.badgeN[b.id] ?? b.rule.n;
 

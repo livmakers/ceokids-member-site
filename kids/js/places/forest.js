@@ -18,7 +18,7 @@ function row(m, tag = '') {
   const mark = doneToday(m.id) ? `<span class="tag mint">${t2('クリア！', 'クリア！')}</span>` : doneEver(m.id) ? `<span class="tag">${t2('また できるよ', 'もう一度できるよ')}</span>` : '';
   return `<li><div class="ic bg-${doneToday(m.id) ? 'mint' : 'cream'}">${icon(m.icon || 'star', { size: 42 })}</div>
   <div class="tx"><b>${T(m.title)}</b><small>${T(m.lead)}</small><div>${tag}${mark} <span class="tag egg">+${m.coins} ${T('home.coins')}</span></div></div>
-  <a class="kbtn small" href="#/forest/${m.id}" aria-label="${esc(Tp(m.title))} を あそぶ">${t2('あそぶ', '遊ぶ')}</a></li>`;
+  <a class="kbtn small" href="#/forest/${m.id}" aria-label="${esc(Tp(m.title))} を あそぶ">${t2('あそぶ', '{挑戦|ちょうせん}する', '取り組む')}</a></li>`;
 }
 
 export function render(el, sub) {
@@ -26,7 +26,7 @@ export function render(el, sub) {
   const { today, week } = todays();
   const rest = allMissions().filter((m) => !today.includes(m) && m !== week);
   el.innerHTML = `${phead('forest')}
-  ${talk('cheer', t2('きょうの ミッションは まいにち かわるよ。どれから あそぶ？', '{今日|きょう}のミッションは{毎日|まいにち}{変|か}わるよ。どれから{遊|あそ}ぶ？'))}
+  ${talk('cheer', t2('きょうの ミッションは まいにち かわるよ。どれから あそぶ？', '{今日|きょう}のミッションは{毎日|まいにち}{変|か}わるよ。どれから{挑戦|ちょうせん}する？', 'ケースは毎日入れ替わります。気になるものから取り組みましょう。'))}
   <section class="kcard mint"><h2>${t2('きょうの 3つ', '{今日|きょう}の3つ')}</h2><ul class="klist">${today.map((m) => row(m, `<span class="tag orange">${t2('きょう', '{今日|きょう}')}</span> `)).join('')}</ul></section>
   ${week ? `<section class="kcard egg"><h2>${t2('こんしゅうの スペシャル', '{今週|こんしゅう}のスペシャル')}</h2><ul class="klist">${row(week, `<span class="tag peach">${t2('こんしゅう', '{今週|こんしゅう}')}</span> `)}</ul></section>` : ''}
   <section class="kcard"><h2>${t2('ぜんぶの ミッション', 'すべてのミッション')}（${allMissions().length}）</h2><ul class="klist">${rest.map((m) => row(m)).join('')}</ul></section>`;
@@ -39,7 +39,7 @@ async function complete(el, m, data) {
   save();
   await reward(first ? m.coins : 0, Tp(m.title));
   const box = el.querySelector('.finish');
-  if (box) box.innerHTML = `${talk('happy', `${t2('ミッション クリア！', 'ミッションクリア！')} ${first ? '' : t2('（きょうの コインは もう もらったよ）', '（{今日|きょう}のコインは{受|う}け{取|と}り{済|ず}み）')}<br>${cheer()}`)}
+  if (box) box.innerHTML = `${talk('happy', `${t2('ミッション クリア！', 'ミッションクリア！', '完了しました。')} ${first ? '' : t2('（きょうの コインは もう もらったよ）', '（{今日|きょう}のコインは{受|う}け{取|と}り{済|ず}み）')}<br>${cheer()}`)}
     <div class="row"><a class="kbtn" href="#/forest">${t2('もりに もどる', '{森|もり}に{戻|もど}る')}</a><a class="kbtn sub" href="#/home">${T('common.back')}</a></div>`;
   box?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
@@ -208,7 +208,7 @@ const TYPES = {
     g.querySelectorAll('.choice button').forEach((b) => b.onclick = () => { g.querySelectorAll('.choice button').forEach((x) => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); pick = b.textContent; g.querySelector('.go').disabled = false; sound('tap'); });
     g.querySelector('.go').onclick = async () => {
       const v = val(g, 'textarea'); if (v && !(await guard(v, 'EQ今日のこころ'))) return;
-      const low = /かなしい|もやもや|つかれた/.test(pick);
+      const low = /かなしい|もやもや|つかれた|落ち込|疲れ|不安/.test(pick);
       g.querySelector('.res').innerHTML = `<div class="kcard ${low ? 'peach' : 'mint'}">${talk(low ? 'normal' : 'happy', low ? t2('おしえて くれて ありがとう。そんな ひも あるよね。こまった ときは せんせいや おうちの ひとに はなしても いいんだよ。', '{教|おし}えてくれてありがとう。そんな{日|ひ}もあるよね。{困|こま}ったときは{先生|せんせい}やおうちの{人|ひと}に{話|はな}してもいいんだよ。') : t2('いい きもちを おぼえて おこう！ きょうも いい ひに なりそう。', 'いい{気持|きも}ちを{覚|おぼ}えておこう！{今日|きょう}もいい{日|ひ}になりそう。'))}
         ${low ? `<a class="kbtn sub" href="#/post">${t2('せんせいポストへ', '{先生|せんせい}ポストへ')}</a>` : ''}</div>`;
       g.querySelector('.go').disabled = true; done({ mood: pick, text: v });
