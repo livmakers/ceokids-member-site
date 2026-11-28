@@ -1,0 +1,7 @@
+/* 保護者・先生・本部画面：既存の site.css に足りない部分だけ */
+.demo-bar a[aria-current]{text-decoration:underline;text-underline-offset:3px}
+.main textarea{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line-2);border-radius:var(--r)}
+.main h2 .tag,.main h3 .tag{vertical-align:2px}
+.main .cards .card h2{margin-top:0}
+mark{line-height:1.6}
+.main table.data{min-width:600px}

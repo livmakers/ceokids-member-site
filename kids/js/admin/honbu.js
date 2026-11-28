@@ -1,0 +1,91 @@
+// 本部（子ども会員）：全メッセージ監視／公開承認キュー／ミッションの追加・編集／バッジ付与ルール／アンケート集計
+import { D } from '../data.js';
+import { S, save, kidName, allMissions, badgeN } from '../store.js';
+import { detect } from '../safety.js';
+import { boot, head, esc, P, fmtFull, flagHtml, statusTag, typeLabel, CAT_LABEL } from './common.js';
+
+const TYPE_JA = { quiz: 'クイズ', estimate: 'ねだん予想', checklist: 'チェック', list: 'こまりごと', roulette: 'ルーレット', naming: 'ネーミング', story: '分岐ストーリー', text: '文章で考える', money: 'お金のミニゲーム', mood: 'こころ' };
+
+const views = {
+  monitor(el, rerender) {
+    const onlyNg = location.hash.includes('/ng');
+    const ms = [...S.messages].sort((a, b) => b.t - a.t).filter((m) => !onlyNg || !detect(m.text).ok);
+    const ngCount = S.messages.filter((m) => !detect(m.text).ok).length;
+    el.innerHTML = `${head('本部（子ども会員）', '全メッセージ監視', '子ども⇄先生のすべてのやり取りと、送信前に止めた入力の記録です。個人情報・暴言の兆候は赤く表示します。')}
+    <div class="figures"><div><b>${S.messages.length}</b><span>メッセージ</span></div><div><b>${ngCount}</b><span>要確認のメッセージ</span></div><div><b>${S.blocked.length}</b><span>送信前に止めた入力</span></div><div><b>0</b><span>子ども同士のやり取り（機能なし）</span></div></div>
+    <p><a class="btn ${onlyNg ? 'ghost' : ''} small" href="#monitor">すべて</a> <a class="btn ${onlyNg ? '' : 'ghost'} small" href="#monitor/ng">要確認のみ</a></p>
+    <section class="sheet"><h2>送信前に止めた入力（NGワード検知）</h2><div class="table-wrap"><table class="data"><thead><tr><th>日時</th><th>子ども</th><th>場所</th><th>入力</th><th>種類</th></tr></thead><tbody>
+      ${S.blocked.sort((a, b) => b.t - a.t).map((b) => `<tr style="background:#fdeeec"><td>${fmtFull(b.t)}</td><td>${esc(kidName(b.kid))}</td><td>${esc(b.where)}</td><td>${esc(b.text)}</td><td>${b.cats.map((c) => `<span class="tag warn">${CAT_LABEL[c]}</span>`).join('')}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">記録はありません</td></tr>'}</tbody></table></div></section>
+    <section class="sheet"><h2>メッセージ一覧</h2><div class="table-wrap"><table class="data"><thead><tr><th>日時</th><th>子ども</th><th>送信者</th><th>内容</th></tr></thead><tbody>
+      ${ms.map((m) => `<tr ${detect(m.text).ok ? '' : 'style="background:#fdeeec"'}><td>${fmtFull(m.t)}</td><td>${esc(kidName(m.kid))}</td><td>${m.from === 'teacher' ? '先生' : '子ども'}</td><td>${flagHtml(m.text)}</td></tr>`).join('')}</tbody></table></div></section>`;
+  },
+  queue(el, rerender) {
+    const ws = [...S.works].sort((a, b) => b.t - a.t);
+    const pend = ws.filter((w) => w.status === 'pending_hq'); const wait = ws.filter((w) => w.status === 'pending_parent'); const pub = ws.filter((w) => w.status === 'published');
+    const card = (w, act) => `<section class="sheet"><h3 style="margin-top:0">${esc(w.title)} <span class="tag muted">${typeLabel(w.type)}</span> ${statusTag(w.status)}</h3><p class="muted">${esc(kidName(w.kid))}・${fmtFull(w.t)}・保護者${w.parentOk ? '同意済み' : '未確認'}</p><p>${flagHtml(w.body)}</p>${act}</section>`;
+    el.innerHTML = `${head('本部（子ども会員）', '公開承認キュー', '流れ：子どもが公開を依頼 → 保護者が同意 → 本部が内容を確認して公開。公開後の反応は定型スタンプのみです。')}
+    <h2>本部の承認待ち（${pend.length}）</h2>${pend.map((w) => card(w, `<p style="display:flex;gap:8px"><button class="btn accent small" data-pub="${w.id}">承認して公開</button><button class="btn ghost small" data-ret="${w.id}">差し戻す</button></p>`)).join('') || '<div class="notice">承認待ちはありません。</div>'}
+    <h2>保護者の確認待ち（${wait.length}）</h2>${wait.map((w) => card(w, '<p class="muted">保護者の同意後に承認できます。</p>')).join('') || '<p class="muted">ありません</p>'}
+    <h2>公開中（${pub.length}）</h2>${pub.map((w) => card(w, `<p>スタンプ：${D.content.stamps.map((s) => `${esc(s.label)} ${w.stamps[s.id] || 0}`).join('／')}</p><button class="btn danger small" data-ret="${w.id}">非公開に戻す</button>`)).join('')}`;
+    el.querySelectorAll('[data-pub]').forEach((b) => b.onclick = () => { const w = S.works.find((x) => x.id === b.dataset.pub); if (!w.parentOk) return; w.status = 'published'; w.t = Date.now(); save(); rerender(); });
+    el.querySelectorAll('[data-ret]').forEach((b) => b.onclick = () => { S.works.find((x) => x.id === b.dataset.ret).status = 'returned'; save(); rerender(); });
+  },
+  missions(el, rerender) {
+    const all = [...D.missions.missions, ...S.admin.customMissions];
+    el.innerHTML = `${head('本部（子ども会員）', 'チャレンジ（ミッション）の追加・編集', `いま公開中 ${allMissions().length} 個。「お休み」にすると子どもの画面から消えます。標準のミッションは data/missions.json で編集できます。`)}
+    <section class="sheet"><h2>新しいミッションを追加</h2><form class="add">
+      <div class="grid2"><div class="field"><label>タイトル（やさしい版・ひらがな）</label><input name="te" required maxlength="40" placeholder="れい：かぞくに インタビュー"></div><div class="field"><label>タイトル（ふつう版）</label><input name="ts" maxlength="40" placeholder="例：家族にインタビュー"></div></div>
+      <div class="field"><label>説明（子どもに見せる一文）</label><input name="lead" required maxlength="80"></div>
+      <div class="grid3"><div class="field"><label>種類</label><select name="type"><option value="text">文章で考える</option><option value="quiz">3択クイズ（1問）</option></select></div><div class="field"><label>入れ替え</label><select name="freq"><option value="daily">毎日の枠</option><option value="weekly">今週のスペシャル</option></select></div><div class="field"><label>コイン</label><input name="coins" type="number" min="5" max="50" value="15"></div></div>
+      <div class="field"><label>問いかけ（文章）／クイズの問題</label><input name="prompt" required maxlength="100"></div>
+      <div class="grid3 quizonly"><div class="field"><label>選択肢1（正解）</label><input name="c0"></div><div class="field"><label>選択肢2</label><input name="c1"></div><div class="field"><label>選択肢3</label><input name="c2"></div></div>
+      <div class="field quizonly"><label>解説</label><input name="why" maxlength="120"></div>
+      <button class="btn accent">追加する</button></form></section>
+    <section class="sheet"><h2>ミッション一覧（${all.length}）</h2><div class="table-wrap"><table class="data"><thead><tr><th>タイトル</th><th>種類</th><th>枠</th><th>コイン</th><th>状態</th></tr></thead><tbody>
+      ${all.map((m) => { const off = S.admin.missionOff.includes(m.id); const custom = S.admin.customMissions.includes(m);
+        return `<tr><td>${esc(P(m.title))}${custom ? ' <span class="tag solid">追加</span>' : ''}</td><td>${TYPE_JA[m.type] || m.type}</td><td>${m.freq === 'weekly' ? '今週' : '毎日'}</td><td>${m.coins}</td><td><button class="btn ${off ? 'ghost' : ''} small" data-toggle="${m.id}">${off ? 'お休み中' : '公開中'}</button>${custom ? ` <button class="btn danger small" data-del="${m.id}">削除</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div></section>`;
+    const f = el.querySelector('.add');
+    const sync = () => el.querySelectorAll('.quizonly').forEach((x) => { x.style.display = f.type.value === 'quiz' ? '' : 'none'; });
+    f.type.onchange = sync; sync();
+    f.onsubmit = (e) => {
+      e.preventDefault();
+      const g = (n) => f[n].value.trim();
+      const m = { id: 'c' + Date.now(), type: g('type'), freq: g('freq'), coins: +g('coins') || 15, icon: g('type') === 'quiz' ? 'puzzle' : 'star', title: { e: g('te'), s: g('ts') || g('te') }, lead: { e: g('lead'), s: g('lead') } };
+      if (m.type === 'quiz') {
+        const ch = [g('c0'), g('c1'), g('c2')].filter(Boolean); if (ch.length < 2) { alert('選択肢を2つ以上入れてください'); return; }
+        const order = ch.map((c, i) => [c, i]).sort(() => Math.random() - 0.5);
+        m.questions = [{ q: g('prompt'), choices: order.map((x) => x[0]), answer: order.findIndex((x) => x[1] === 0), why: g('why') || 'よく かんがえたね！' }];
+      } else m.prompt = g('prompt');
+      S.admin.customMissions.push(m); save(); rerender();
+    };
+    el.querySelectorAll('[data-toggle]').forEach((b) => b.onclick = () => { const id = b.dataset.toggle; const o = S.admin.missionOff; o.includes(id) ? o.splice(o.indexOf(id), 1) : o.push(id); save(); rerender(); });
+    el.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { S.admin.customMissions = S.admin.customMissions.filter((m) => m.id !== b.dataset.del); save(); rerender(); });
+  },
+  badges(el, rerender) {
+    const KEY_JA = { visits: '来島日数', missions: 'クリアしたミッション数', reflections: 'ふりかえり回数', ideas: 'アイデア数', flowers: '花が咲いたアイデア数', stars: '12ステップの星', company_days: 'ミニ会社の営業日数', failures: 'しっぱい図鑑への記録', future: '未来年表の作成', script: '発表台本の作成', messages: '先生への連絡', stories_read: 'ロールモデルを読んだ数' };
+    el.innerHTML = `${head('本部（子ども会員）', 'バッジ付与ルール', '条件の数を変えると、子どもの画面にすぐ反映されます（もらったバッジは取り消しません）。比較・順位の表示はしません。')}
+    <section class="sheet"><div class="table-wrap"><table class="data"><thead><tr><th>バッジ</th><th>条件</th><th>必要な数</th></tr></thead><tbody>
+      ${D.badges.badges.map((b) => `<tr><td><b>${esc(P(b.name))}</b></td><td>${KEY_JA[b.rule.key] || b.rule.key}</td><td><input type="number" min="1" max="99" value="${badgeN(b)}" data-b="${b.id}" style="width:90px"></td></tr>`).join('')}</tbody></table></div>
+      <p><button class="btn accent save">保存する</button> <span class="muted saved"></span></p></section>`;
+    el.querySelector('.save').onclick = () => { el.querySelectorAll('[data-b]').forEach((i) => { S.admin.badgeN[i.dataset.b] = Math.max(1, +i.value || 1); }); save(); el.querySelector('.saved').textContent = '保存しました'; };
+  },
+  survey(el) {
+    const sv = S.survey.filter((s) => s.sat || s.wants?.length);
+    const sats = sv.filter((s) => s.sat).map((s) => s.sat);
+    const avg = sats.length ? (sats.reduce((a, b) => a + b, 0) / sats.length).toFixed(1) : '—';
+    const dist = [5, 4, 3, 2, 1].map((n) => [n, sats.filter((x) => x === n).length]);
+    const wants = {}; sv.forEach((s) => (s.wants || []).forEach((w) => { wants[w] = (wants[w] || 0) + 1; }));
+    const max = Math.max(1, ...Object.values(wants), ...dist.map((d) => d[1]));
+    const bar = (label, n) => `<div style="display:grid;grid-template-columns:10em 1fr 2.5em;gap:8px;align-items:center;margin:6px 0"><span>${label}</span><div style="background:#eef1f9;border-radius:4px;height:16px"><div style="width:${n / max * 100}%;background:var(--orange);height:100%;border-radius:4px"></div></div><b>${n}</b></div>`;
+    el.innerHTML = `${head('本部（子ども会員）', '子どものアンケート集計', 'ふりかえりの泉で回答された、授業の満足度とやってみたいことです（サンプル＋この端末での回答）。')}
+    <div class="figures"><div><b>${sv.length}</b><span>回答数</span></div><div><b>${avg}</b><span>満足度の平均（5点満点）</span></div><div><b>${Object.keys(wants).length}</b><span>やってみたいことの種類</span></div><div><b>${new Set(sv.map((s) => s.kid)).size}</b><span>回答した子ども</span></div></div>
+    <div class="split"><section class="sheet"><h2>やってみたいこと</h2>${Object.entries(wants).sort((a, b) => b[1] - a[1]).map(([w, n]) => bar(esc(w), n)).join('')}</section>
+    <section class="sheet"><h2>授業の満足度</h2>${dist.map(([n, c]) => bar('★'.repeat(n), c)).join('')}</section></div>`;
+  },
+};
+
+boot({
+  id: 'honbu-kids', label: '本部（子ども会員）', who: () => '本部 管理者',
+  nav: [{ label: '子ども会員の管理', items: [['monitor', '全メッセージ監視'], ['queue', '公開承認キュー'], ['missions', 'ミッションの追加・編集'], ['badges', 'バッジ付与ルール'], ['survey', 'アンケート集計']] }],
+  views,
+});

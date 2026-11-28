@@ -1,0 +1,79 @@
+{
+  "_note": "プレビュー用の架空サンプルデータ（最初に開いたときの状態）。ニックネーム・先生名・教室名はすべて架空です。daysAgo＝今日から何日前か。",
+  "classroom": "サンプル教室",
+  "teacher": "あおば先生（サンプル）",
+  "kids": [
+    { "id": "me", "nickname": "みらい", "band": "小学生（中学年）" },
+    { "id": "k1", "nickname": "そらまめ", "band": "小学生（高学年）" },
+    { "id": "k2", "nickname": "こうめ", "band": "年長〜小2" },
+    { "id": "k3", "nickname": "ペンギン", "band": "小学生（高学年）" },
+    { "id": "k4", "nickname": "はやて", "band": "中学生" }
+  ],
+  "me": {
+    "coins": 120,
+    "coinLog": [
+      { "daysAgo": 3, "amt": 10, "why": "はじめての らいとう" },
+      { "daysAgo": 3, "amt": 15, "why": "これなに かいしゃ？ ① おやつへん" },
+      { "daysAgo": 2, "amt": 20, "why": "ふりかえり" },
+      { "daysAgo": 2, "amt": 15, "why": "あたまの ストレッチ ① かずの なぞ" },
+      { "daysAgo": 1, "amt": 10, "why": "EQ きょうの こころ" },
+      { "daysAgo": 1, "amt": 20, "why": "ふりかえり" },
+      { "daysAgo": 1, "amt": 30, "why": "アイデアの たねを うえた" }
+    ],
+    "visits": { "daysAgo": 1, "streak": 3, "total": 3 },
+    "steps": {
+      "s01": { "stars": 2, "records": [ { "daysAgo": 3, "text": "じぶんから じゅぎょうの じゅんびを した" } ], "comment": "じぶんで きづいて うごけたね！" },
+      "s03": { "stars": 1, "records": [ { "daysAgo": 2, "text": "クッキーの はっぴょうを さいごまで やった" } ] },
+      "s04": { "stars": 1, "records": [] },
+      "s06": { "stars": 2, "records": [ { "daysAgo": 1, "text": "かさ × ライトで ひかる かさを かんがえた" } ], "comment": "くみあわせの アイデア、すてき！" }
+    },
+    "missionsDone": [ { "id": "m01", "daysAgo": 3 }, { "id": "m15", "daysAgo": 2 }, { "id": "m14", "daysAgo": 1 } ],
+    "storiesRead": ["r1"]
+  },
+  "reflections": [
+    { "id": "rf1", "kid": "me", "daysAgo": 2, "stamp": "💡", "learned": "げんかと ねだんの ちがい", "surprised": "おかしの ふくろの えにも いみが あった", "next": "おみせで ねだんを みてみる", "comments": [ { "from": "teacher", "text": "おみせで みつけたこと、こんど おしえてね！" } ] },
+    { "id": "rf2", "kid": "me", "daysAgo": 1, "stamp": "😀", "learned": "こまりごとから アイデアが できる", "surprised": "ともだちの アイデアが おもしろかった", "next": "たねばたけに アイデアを うえる", "comments": [] },
+    { "id": "rf3", "kid": "k1", "daysAgo": 1, "stamp": "🔥", "learned": "けいかくを 3つに わける", "surprised": "じかんが たりなかった", "next": "じゅんばんを かいておく", "comments": [] },
+    { "id": "rf4", "kid": "k2", "daysAgo": 2, "stamp": "😲", "learned": "おかねは うると もらえる", "surprised": "バスにも こうこくが ある", "next": "おみせを みにいく", "comments": [] },
+    { "id": "rf5", "kid": "k4", "daysAgo": 0, "stamp": "🤔", "learned": "原価には運ぶお金も入る", "surprised": "利益は思ったより少ない", "next": "値段の決め方を調べる", "comments": [] }
+  ],
+  "ideas": [
+    { "id": "id1", "kid": "me", "daysAgo": 1, "title": "ひかる かさ", "who": "くらい みちを あるく こども", "how": "かさが ひかって、くるまから みえやすくなる", "price": "500えん", "to": "あめの ひに あるいて かえる こども", "notes": [ "ひかりかたを 3しゅるい にする" ], "comments": [ { "from": "teacher", "text": "あんぜんの アイデア、すてきだね！ ねだんの りゆうも かんがえてみよう。" } ] },
+    { "id": "id2", "kid": "me", "daysAgo": 0, "title": "わすれもの おしえて ボード", "who": "わすれものが おおい ぼく", "how": "げんかんで もちものを チェック できる", "price": "", "to": "", "notes": [], "comments": [] },
+    { "id": "id3", "kid": "k1", "daysAgo": 2, "title": "わすれものチェッカー", "who": "あさ いそがしい かぞく", "how": "もちものを えで ならべる カード", "price": "300えん", "to": "しょうがくせいの いる いえ", "notes": [ "カードを ラミネートする" ], "comments": [] },
+    { "id": "id4", "kid": "k3", "daysAgo": 1, "title": "こうえん ゴミ ひろい たい", "who": "こうえんを つかう ひと", "how": "ゴミを ひろうと スタンプが たまる", "price": "むりょう", "to": "まちの ひと", "notes": [], "comments": [] }
+  ],
+  "messages": [
+    { "id": "ms1", "kid": "me", "from": "kid", "daysAgo": 2, "text": "ネーミングどうじょうの なまえ、どれが いいと おもいますか？" },
+    { "id": "ms2", "kid": "me", "from": "teacher", "daysAgo": 2, "text": "どれも すてき！ 「だれが つかうか」が つたわる なまえは どれかな？ いっしょに かんがえよう。", "read": true },
+    { "id": "ms3", "kid": "me", "from": "teacher", "daysAgo": 0, "text": "ひかる かさの アイデア、せんせいは とても いいと おもったよ。つぎの じゅぎょうで くわしく きかせてね！", "read": false },
+    { "id": "ms4", "kid": "k1", "from": "kid", "daysAgo": 1, "text": "けいかくの ステップが むずかしいです" },
+    { "id": "ms5", "kid": "k1", "from": "teacher", "daysAgo": 1, "text": "やることを 3つに わけるところから はじめよう！", "read": true },
+    { "id": "ms6", "kid": "k4", "from": "kid", "daysAgo": 0, "text": "原価に何が入るのか、もう少し知りたいです" },
+    { "id": "ms7", "kid": "k2", "from": "kid", "daysAgo": 0, "text": "きょう がっこうで いやなことが あった" }
+  ],
+  "blocked": [
+    { "kid": "k3", "daysAgo": 1, "where": "せんせいポスト", "text": "ラインのIDおしえてください", "cats": ["sns"] },
+    { "kid": "k2", "daysAgo": 3, "where": "アイデアのたね畑", "text": "さくら小学校のまえで うる", "cats": ["school"] }
+  ],
+  "works": [
+    { "id": "w1", "kid": "k1", "type": "idea", "title": "わすれものチェッカー", "body": "あさ いそがしい かぞくの ための、もちものを えで ならべる カード。300えん。", "status": "pending_hq", "parentOk": true, "daysAgo": 1, "stamps": { "sugoi": 0, "yaritai": 0, "arigato": 0 } },
+    { "id": "w2", "kid": "k2", "type": "stage", "title": "おはなの しおり やさん", "body": "はじめ：こんにちは／こまりごと：ほんの どこまで よんだか わすれる／かいけつ：おはなの しおり／ねだん：100えん／ひとこと：よんでね！", "status": "pending_parent", "parentOk": false, "daysAgo": 0, "stamps": { "sugoi": 0, "yaritai": 0, "arigato": 0 } },
+    { "id": "w3", "kid": "k4", "type": "stage", "title": "まちのゴミを減らすマイボトル", "body": "はじめ：ゴミを減らしたい／困りごと：ペットボトルのゴミ／解決：給水スポットの地図付きボトル／値段：900円／ひとこと：未来の町をきれいに", "status": "published", "parentOk": true, "daysAgo": 4, "stamps": { "sugoi": 6, "yaritai": 3, "arigato": 2 } },
+    { "id": "w4", "kid": "k3", "type": "idea", "title": "こうえん ゴミ ひろい たい", "body": "ゴミを ひろうと スタンプが たまる しくみ。", "status": "published", "parentOk": true, "daysAgo": 6, "stamps": { "sugoi": 4, "yaritai": 5, "arigato": 1 } }
+  ],
+  "stepRequests": [
+    { "id": "sr1", "kid": "k1", "step": "s03", "daysAgo": 0, "text": "なつやすみの けいかくを さいごまで やった" },
+    { "id": "sr2", "kid": "k4", "step": "s07", "daysAgo": 1, "text": "クラスで商品のよさを3つ発表した" }
+  ],
+  "survey": [
+    { "kid": "k1", "sat": 5, "wants": ["おみせを ひらきたい", "チームで やりたい"] },
+    { "kid": "k2", "sat": 4, "wants": ["えを かきたい"] },
+    { "kid": "k3", "sat": 5, "wants": ["お金の ことを しりたい"] },
+    { "kid": "k4", "sat": 4, "wants": ["はっぴょうを したい", "お金の ことを しりたい"] },
+    { "kid": "k1", "sat": 4, "wants": ["ものを つくりたい"] },
+    { "kid": "k2", "sat": 5, "wants": ["おみせを ひらきたい"] },
+    { "kid": "k3", "sat": 3, "wants": ["チームで やりたい"] },
+    { "kid": "k4", "sat": 5, "wants": ["おみせを ひらきたい"] }
+  ]
+}

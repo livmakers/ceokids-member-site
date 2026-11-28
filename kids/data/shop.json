@@ -1,0 +1,29 @@
+{
+  "_note": "ミニ会社の設定。value＝お客さんが「ちょうどいい」と感じる値段（ゲーム用の例）。cost＝1こあたりの仕入れ値（原価）。数字はすべてゲーム用です。",
+  "startMoney": 1000,
+  "products": [
+    { "id": "lemonade", "icon": "juice", "name": { "e": "レモネード", "s": "レモネード" }, "unit": "ぱい", "cost": { "normal": 40, "special": 60 }, "value": 120 },
+    { "id": "cookie", "icon": "cookie", "name": { "e": "てづくり クッキー", "s": "{手作|てづく}りクッキー" }, "unit": "ふくろ", "cost": { "normal": 50, "special": 80 }, "value": 150 },
+    { "id": "bookmark", "icon": "brush", "name": { "e": "おえかき しおり", "s": "お{絵|え}かきしおり" }, "unit": "まい", "cost": { "normal": 20, "special": 35 }, "value": 80 },
+    { "id": "onigiri", "icon": "onigiri", "name": { "e": "おにぎり", "s": "おにぎり" }, "unit": "こ", "cost": { "normal": 45, "special": 70 }, "value": 130 }
+  ],
+  "quality": {
+    "normal": { "e": "ふつうの ざいりょう", "s": "{普通|ふつう}の{材料|ざいりょう}", "boost": 1.0 },
+    "special": { "e": "こだわりの ざいりょう", "s": "こだわりの{材料|ざいりょう}", "boost": 1.35 }
+  },
+  "weather": [
+    { "id": "sun", "e": "はれ", "s": "{晴|は}れ", "mul": 1.2 },
+    { "id": "cloud", "e": "くもり", "s": "くもり", "mul": 1.0 },
+    { "id": "rain", "e": "あめ", "s": "{雨|あめ}", "mul": 0.65 }
+  ],
+  "items": [
+    { "id": "d_flag", "kind": "deco", "price": 30, "name": { "e": "カラフルな はた", "s": "カラフルな{旗|はた}" } },
+    { "id": "d_flower", "kind": "deco", "price": 40, "name": { "e": "はなの うえきばち", "s": "{花|はな}の{植木鉢|うえきばち}" } },
+    { "id": "d_lantern", "kind": "deco", "price": 60, "name": { "e": "ちょうちん", "s": "ちょうちん" } },
+    { "id": "d_sign", "kind": "deco", "price": 80, "name": { "e": "ぴかぴか かんばん", "s": "ぴかぴか{看板|かんばん}" } },
+    { "id": "w_hat", "kind": "wear", "slot": "hat", "price": 50, "name": { "e": "しゃちょうの ぼうし", "s": "{社長|しゃちょう}の{帽子|ぼうし}" } },
+    { "id": "w_glasses", "kind": "wear", "slot": "glasses", "price": 40, "name": { "e": "まるい めがね", "s": "まるいめがね" } },
+    { "id": "w_cape", "kind": "wear", "slot": "cape", "price": 70, "name": { "e": "そらいろ マント", "s": "そらいろマント" } },
+    { "id": "w_tie", "kind": "wear", "slot": "tie", "price": 30, "name": { "e": "みどりの ちょうネクタイ", "s": "{緑|みどり}の{蝶|ちょう}ネクタイ" } }
+  ]
+}
