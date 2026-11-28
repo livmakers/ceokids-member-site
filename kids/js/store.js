@@ -193,18 +193,27 @@ export const kenteiLevels = () => isStudy() && units().length
   : D.kentei.levels;
 export function ensureStudy() {
   S.study ||= { tests: {}, tasks: [], seeded: {} };
-  // プレビュー用：はじめて学習コースを開いたとき、講師の添削の見本を1件入れる
+  S.study.steps ||= {}; S.kgi ||= { teacher: [], self: [], parent: [] };
+  // プレビュー用：はじめて学習コースを開いたとき、見本のデータ（講師の添削・復習のお知らせ・成長指標）を入れる
   const t = tier(); if (t === 'kids' || S.study.seeded[t] || !units(t).length) return;
-  S.study.seeded[t] = true; const u = units(t)[0];
-  const sample = { junior: ['駅前のパン屋さん。入ってくる：パン・飲み物・サンドイッチの売上。出ていく：小麦粉などの材料、店員さんの給料、お店の家賃。', 'よく観察できています。次は「どれが一番大きいか」を予想してみましょう。家賃と人件費の大きさに気づくと、お店の見え方が変わりますよ。'],
-    senior: ['コンビニ：顧客＝近隣住民と通勤客、価値＝24時間すぐ買える便利さ、収益＝商品販売と各種手数料、最大のコスト＝人件費と商品原価。', '4要素の整理は的確です。「価値」はさらに具体化できます。たとえば「価格が高くても買う理由」を1つ挙げると、差別化の議論につながります。'],
-    pro: ['A社の決算短信：売上1,200億円、営業利益84億円、営業CF52億円、現預金310億円。利益と営業CFの差は、売掛金の増加（約25億円）と在庫の増加が主因と考えます。', '差異の要因分解ができています。次は売掛金の回転日数を前期と比べてください。回収条件の変化か、売上構成の変化かで、打ち手が変わります。'] }[t];
-  const hello = { junior: '新しいコースへようこそ。わからないことがあれば、ここからいつでも質問してください。単元の実践課題には、毎回コメントを返します。',
-    senior: 'ビジネス基礎コースへようこそ。確認テストで理解度を確かめ、実践課題で考えを深めていきましょう。質問はいつでも受け付けています。',
-    pro: '実務コースへようこそ。各単元の実践課題は、ご自身の業務に置き換えて取り組むと効果的です。添削は通常3日以内にお返しします。' }[t];
-  S.messages.push({ id: 'ms' + Date.now() + t, kid: 'me', tier: t, from: 'teacher', t: Date.now() - 864e5, text: hello, read: false });
-  S.study.tasks.push({ id: 'tk' + Date.now(), kid: 'me', tier: t, unit: u.id, text: sample[0], t: Date.now() - 3 * 864e5, status: 'checked', sample: true,
-    fb: [{ from: 'teacher', text: sample[1], t: Date.now() - 2 * 864e5 }] });
+  S.study.seeded[t] = true; const u = units(t)[0]; const now = Date.now(), day = 864e5;
+  const sample = { junior: ['母に聞くと「人の話を最後まで聞くところ」と言われました。自分では「計画を立てるのが得意」だと思っていたので意外でした。聞く力も、チームで役立つ強みだと気づきました。', '家族の言葉をそのまま書けていて、とても良いです。「聞く力」と「計画する力」はリーダーに必要な組み合わせです。次の単元では、この強みを失敗から立ち直る場面で使ってみましょう。'],
+    senior: ['地元で農業法人を経営する方のインタビュー記事を読みました。軸は「農業を若い人が選ぶ仕事にする」。私の「地域に仕事を増やしたい」という軸と近く、収益性を先に考える姿勢は自分にない視点でした。', '情報源と相手の軸を正確に押さえています。「収益性を先に考える」という気づきは重要です。次は、あなたの軸を実現するために、3年以内に身につけたい力を1つ具体化してみてください。'],
+    pro: ['判断基準：①顧客の手間を減らすか ②3年で投資を回収できるか ③任せられる人がいるか。直近の新システム導入は①②は満たすが③が弱く、担当者の育成計画を先に作るべきだったと評価します。', '基準が具体的で、実際の判断に当てはめられています。③の弱点を自分で特定できた点が良いです。次の単元で、撤退基準も同じ形式で数値化してみてください。'] }[t];
+  const hello = { junior: '新しいコースへようこそ。わからないことがあれば、ここからいつでも質問してください。単元の実生活ミッションには、毎回コメントを返します。',
+    senior: 'ビジネス基礎コースへようこそ。クイズ・ケースで理解度を確かめ、実生活ミッションで考えを深めていきましょう。質問はいつでも受け付けています。',
+    pro: '実務コースへようこそ。各単元の実生活ミッションは、ご自身の業務に置き換えて取り組むと効果的です。添削は通常3日以内にお返しします。' }[t];
+  S.messages.push({ id: 'ms' + now + t, kid: 'me', tier: t, from: 'teacher', t: now - day, text: hello, read: false });
+  S.study.tasks.push({ id: 'tk' + now + t, kid: 'me', tier: t, unit: u.id, text: sample[0], t: now - 7 * day, status: 'checked', sample: true,
+    fb: [{ from: 'teacher', text: sample[1], t: now - 6 * day, read: true }] });
+  // 単元1は8日前に合格・1日後の復習は済み → 1週間後の復習が今日届く
+  S.study.tests[u.id] = { best: 1, tries: 1, last: 1, t: now - 8 * day, passT: now - 8 * day, reviews: [1], hist: [{ t: now - 8 * day, s: 1 }, { t: now - 7 * day, s: 1, review: 1 }], sample: true };
+  S.study.steps[u.id] = Object.fromEntries(D.study.steps.map((x) => [x.id, now - 8 * day]));
+  // 成長指標の見本（講師の観察：3カ月前と今月）
+  const base = { junior: [2, 2, 2, 3, 2, 2, 2, 2, 2, 1, 1, 1], senior: [3, 2, 3, 3, 3, 3, 2, 3, 2, 2, 2, 2], pro: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2] }[t];
+  const up = [1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0];
+  const v = (arr) => Object.fromEntries(D.study.abilities.map((a, i) => [a.id, Math.min(5, arr[i])]));
+  S.kgi.teacher.push({ t: now - 90 * day, tier: t, v: v(base), note: '入会時の観察（見本）' }, { t: now - 3 * day, tier: t, v: v(base.map((x, i) => x + up[i])), note: '自分の考えを理由とともに説明できるようになりました。次は仲間の異なる意見を取り入れ、アイデアを改善してみましょう。' });
 }
 // 合格記録はパートごと（kids＝ブロンズ／junior＝シルバー／senior＝ゴールド／pro＝プラチナ）。上のパートに進んでも消えずに積み上がる。
 export const passed = (t = tier()) => (S.kenteiPassed[t] ||= {});

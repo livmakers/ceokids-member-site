@@ -7,6 +7,16 @@ import { boot, head, esc, P, fmtFull, flagHtml, statusTag, typeLabel, CAT_LABEL 
 const TYPE_JA = { quiz: 'クイズ', estimate: 'ねだん予想', checklist: 'チェック', list: 'こまりごと', roulette: 'ルーレット', naming: 'ネーミング', story: '分岐ストーリー', text: '文章で考える', money: 'お金のミニゲーム', mood: 'こころ' };
 
 const views = {
+  research(el) {
+    const R = D.research.items; const tiers = [['junior', '小4〜中3'], ['senior', '高校生'], ['pro', '大学生・社会人']];
+    const used = (id) => tiers.map(([t, l]) => `${l} ${(D.study[t] || []).filter((u) => u.research.includes(id)).length}`).join('／');
+    el.innerHTML = `${head('本部（子ども会員）', '教材の根拠（研究データベース）', esc(D.research._note))}
+    <section class="sheet"><h2>区分</h2><p>A：質の高いメタ分析・系統的レビュー（主要方針）／B：ランダム化比較試験等（教材・指導）／C：縦断・観察研究（発達特性）／F：公的・国際教育基準（到達目標・体系）／H：理論・独自仮説（実証対象）</p></section>
+    <section class="sheet"><div class="table-wrap"><table class="data"><thead><tr><th>研究ID</th><th>分野</th><th>資料</th><th>内容</th><th>区分（仮）</th><th>関係する能力</th><th>ひも付く単元数</th></tr></thead><tbody>
+    ${R.map((r) => `<tr><td><b>${esc(r.id)}</b></td><td>${esc(r.field)}</td><td>${esc(r.source)}</td><td>${esc(r.title)}</td><td>${esc(r.grade)}</td><td>${r.abilities.join(' ')}</td><td>${used(r.id)}</td></tr>`).join('')}</tbody></table></div></section>
+    <section class="sheet"><h2>12能力と単元</h2><div class="table-wrap"><table class="data"><thead><tr><th>能力</th>${tiers.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>
+    ${D.study.abilities.map((a) => `<tr><td><b>${a.id}</b> ${esc(a.name)}</td>${tiers.map(([t]) => `<td>${(D.study[t] || []).filter((u) => u.abilities.includes(a.id)).map((u) => `${u.month}月 ${esc(u.title)}`).join('<br>') || '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+  },
   monitor(el, rerender) {
     const onlyNg = location.hash.includes('/ng');
     const ms = [...S.messages].sort((a, b) => b.t - a.t).filter((m) => !onlyNg || !detect(m.text).ok);
@@ -86,6 +96,6 @@ const views = {
 
 boot({
   id: 'honbu-kids', label: '本部（子ども会員）', who: () => '本部 管理者',
-  nav: [{ label: '子ども会員の管理', items: [['monitor', '全メッセージ監視'], ['queue', '公開承認キュー'], ['missions', 'ミッションの追加・編集'], ['badges', 'バッジ付与ルール'], ['survey', 'アンケート集計']] }],
+  nav: [{ label: '子ども会員の管理', items: [['monitor', '全メッセージ監視'], ['queue', '公開承認キュー'], ['missions', 'ミッションの追加・編集'], ['badges', 'バッジ付与ルール'], ['survey', 'アンケート集計']] }, { label: '教育研究', items: [['research', '教材の根拠（研究DB）']] }],
   views,
 });

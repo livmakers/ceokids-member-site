@@ -70,3 +70,73 @@ body.study details.case dl{margin:8px 0 4px}
 body.study details.case dt{font-size:.8em;color:var(--ink-3);font-weight:700;margin-top:6px}
 body.study details.case dd{margin:0;line-height:1.65}
 body.study .klist .tx span{display:block;line-height:1.6}
+/* 週間の進捗 */
+body.study .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
+body.study .week span{display:flex;flex-direction:column;align-items:center;gap:3px}
+body.study .week i{width:22px;height:22px;border-radius:50%;background:var(--cream-2);border:1px solid var(--line)}
+body.study .week span.on i{background:#12a795;border-color:#12a795}
+body.study .week small{font-size:.72em;color:var(--ink-3)}
+/* 学習ワールド */
+body.study .worlds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+body.study .world{display:flex;flex-direction:column;align-items:center;padding:10px 4px;border-radius:10px;text-decoration:none;color:var(--ink);background:var(--cream);border:1px solid var(--line)}
+body.study .world small{color:var(--ink-3)}
+body.study .w-jibun{border-top:4px solid #f28520}body.study .w-nakama{border-top:4px solid #ee9aab}body.study .w-kangaeru{border-top:4px solid #7f6be0}
+body.study .w-tsutaeru{border-top:4px solid #2f6fb3}body.study .w-okane{border-top:4px solid #e0a800}body.study .w-biz{border-top:4px solid #12a795}
+body.study .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+body.study .chips a{padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink-2);text-decoration:none;font-size:.88em}
+body.study .chips a.on{background:#082579;color:#fff;border-color:#082579}
+body.tier-junior.study .chips a.on{background:#2f6fb3;border-color:#2f6fb3}
+body.study .steps6{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+@media (min-width:640px){body.study .steps6{grid-template-columns:repeat(6,1fr)}}
+body.study .steps6 span{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:.78em;line-height:1.35;padding:6px 2px;background:var(--cream);border-radius:8px}
+body.study .steps6 b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;margin-bottom:2px}
+body.study .steps6 small{color:var(--ink-3)}
+body.study .ulist .kyu{line-height:1.2}
+body.study .ulist .kyu small{font-weight:500;color:var(--ink-3)}
+/* 単元ページ */
+body.study .tagrow{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 12px}
+body.study .stephead{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+body.study .stephead h2{margin:0;flex:1}
+body.study .stephead small{color:var(--ink-3)}
+body.study .stephead .no{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--cream-2);color:var(--ink-2);font-weight:700}
+body.study .stephead .no.done{background:#12a795;color:#fff}
+body.study .story{line-height:1.85;margin:0 0 10px}
+body.study .kcard h3{font-size:1em;margin:10px 0 4px}
+body.study details.research{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+body.study details.research ul{margin:6px 0;padding-left:1.2em;font-size:.88em;line-height:1.6}
+/* 成長指標 */
+body.study .kgirow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
+body.study .kgirow .nm{grid-column:1/3;line-height:1.35}
+body.study .kgirow .nm small{display:block;color:var(--ink-3);font-size:.78em}
+body.study .kgirow .lv{display:flex;gap:4px}
+body.study .kgirow .lv i{width:26px;height:10px;border-radius:3px;background:var(--cream-2)}
+body.study .kgirow .lv i.was{background:#c9d2e3}
+body.study .kgirow .lv i.on{background:#082579}
+body.tier-junior.study .kgirow .lv i.on{background:#2f6fb3}
+body.study .kgirow .nums{text-align:right;font-weight:700;white-space:nowrap}
+body.study .kgirow .nums em{font-style:normal;color:#0b6e62;margin-left:4px;font-size:.85em}
+body.study .kgirow .nums small{display:block;font-weight:400;color:var(--ink-3);font-size:.72em}
+@media (min-width:640px){body.study .kgirow{grid-template-columns:2fr auto auto}body.study .kgirow .nm{grid-column:auto}}
+body.study .kgi-legend{display:inline-block;width:16px;height:8px;border-radius:2px;margin:0 4px 0 8px;background:#c9d2e3}
+body.study .kgi-legend.on{background:#082579}
+body.study .selfk{display:grid;grid-template-columns:1fr;gap:6px;margin:0 0 10px}
+@media (min-width:640px){body.study .selfk{grid-template-columns:1fr 1fr}}
+body.study .selfk label{display:flex;flex-direction:column;font-size:.88em;gap:2px}
+/* ラボ */
+body.study .labs{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:640px){body.study .labs{grid-template-columns:1fr 1fr}}
+body.study .labs>*{margin:0;display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit}
+body.study .labs small{color:var(--ink-2);line-height:1.55}
+body.study .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+body.study .formgrid input{width:100%}
+body.study .figs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+@media (min-width:640px){body.study .figs{grid-template-columns:repeat(4,1fr)}}
+body.study .figs div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+body.study .figs small{display:block;color:var(--ink-3);font-size:.78em}
+body.study .figs b{font-family:"Inter",var(--font);font-size:1.15em}
+body.study .spark{width:100%;height:auto;display:block;margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:8px}
+body.study .lg{display:inline-block;width:12px;height:4px;vertical-align:middle;margin:0 4px 0 8px}
+body.study .alloc span{display:flex;align-items:center;gap:6px}
+body.study .alloc span i{width:10px;height:10px;border-radius:2px;display:inline-block}
+body.study .alloc span b{margin-left:auto}
+body.study .alloc input[type=range]{width:100%}

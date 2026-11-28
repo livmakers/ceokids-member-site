@@ -1,0 +1,226 @@
+{
+ "_note": "研究データベース（仕様書 9・10章）。区分 A＝質の高いメタ分析・系統的レビュー、B＝ランダム化比較試験等、C＝縦断・観察研究、F＝公的・国際教育基準、H＝理論・独自仮説。区分は資料の種類から付けた仮のもので、書誌情報・リンクの再照合と原著確認は未実施（仕様書の留意事項のとおり）。",
+ "items": [
+  {
+   "id": "RES-SEL-001",
+   "field": "SEL",
+   "source": "Cipriano et al.（2023）",
+   "title": "SEL大規模研究（424研究・53カ国・575,361人）",
+   "grade": "A",
+   "abilities": [
+    "C01",
+    "C02",
+    "C04",
+    "C05"
+   ]
+  },
+  {
+   "id": "RES-SEL-002",
+   "field": "SEL",
+   "source": "Durlak et al.（2011）",
+   "title": "SEL教育効果",
+   "grade": "A",
+   "abilities": [
+    "C01",
+    "C02",
+    "C05"
+   ]
+  },
+  {
+   "id": "RES-SEL-003",
+   "field": "SEL",
+   "source": "Taylor et al.（2017）",
+   "title": "SEL長期効果",
+   "grade": "A",
+   "abilities": [
+    "C01",
+    "C05"
+   ]
+  },
+  {
+   "id": "RES-SEL-004",
+   "field": "SEL",
+   "source": "CASEL",
+   "title": "社会情動的能力の基準",
+   "grade": "F",
+   "abilities": [
+    "C01",
+    "C02",
+    "C04",
+    "C05",
+    "C12"
+   ]
+  },
+  {
+   "id": "RES-EF-001",
+   "field": "実行機能",
+   "source": "Harvard University",
+   "title": "年齢別の実行機能活動ガイド",
+   "grade": "F",
+   "abilities": [
+    "C02",
+    "C07",
+    "C09"
+   ]
+  },
+  {
+   "id": "RES-MS-001",
+   "field": "成長マインドセット",
+   "source": "Macnamara et al.（2023）",
+   "title": "成長マインドセット介入",
+   "grade": "A",
+   "abilities": [
+    "C03"
+   ]
+  },
+  {
+   "id": "RES-SDT-001",
+   "field": "自己決定理論",
+   "source": "Wang et al.（2024）",
+   "title": "自己決定理論・教育介入",
+   "grade": "A",
+   "abilities": [
+    "C09",
+    "C02"
+   ]
+  },
+  {
+   "id": "RES-OL-001",
+   "field": "表現",
+   "source": "EEF",
+   "title": "口頭言語教育",
+   "grade": "F",
+   "abilities": [
+    "C06"
+   ]
+  },
+  {
+   "id": "RES-MC-001",
+   "field": "メタ認知",
+   "source": "EEF",
+   "title": "メタ認知・自己調整学習",
+   "grade": "F",
+   "abilities": [
+    "C02",
+    "C03",
+    "C07"
+   ]
+  },
+  {
+   "id": "RES-SEL-005",
+   "field": "SEL",
+   "source": "OECD（2024）",
+   "title": "社会情動的能力調査",
+   "grade": "F",
+   "abilities": [
+    "C04",
+    "C05"
+   ]
+  },
+  {
+   "id": "RES-ADO-001",
+   "field": "青年期発達",
+   "source": "米国科学・工学・医学アカデミー",
+   "title": "青年期発達科学",
+   "grade": "F",
+   "abilities": [
+    "C09",
+    "C12"
+   ]
+  },
+  {
+   "id": "RES-FIN-001",
+   "field": "金融教育",
+   "source": "CFPB",
+   "title": "金融能力の発達モデル",
+   "grade": "F",
+   "abilities": [
+    "C10"
+   ]
+  },
+  {
+   "id": "RES-FIN-002",
+   "field": "金融教育",
+   "source": "CFPB",
+   "title": "子どもの金融能力評価",
+   "grade": "F",
+   "abilities": [
+    "C10"
+   ]
+  },
+  {
+   "id": "RES-FIN-003",
+   "field": "金融教育",
+   "source": "OECD・EU（2023）",
+   "title": "年齢別の金融能力枠組み",
+   "grade": "F",
+   "abilities": [
+    "C10"
+   ]
+  },
+  {
+   "id": "RES-FIN-004",
+   "field": "金融教育",
+   "source": "J-FLEC",
+   "title": "日本の金融教育基準",
+   "grade": "F",
+   "abilities": [
+    "C10"
+   ]
+  },
+  {
+   "id": "RES-FIN-005",
+   "field": "金融教育",
+   "source": "Kaiser & Menkhoff（2020）",
+   "title": "学校金融教育のRCTメタ分析（知識約0.15SD・行動約0.07SD）",
+   "grade": "A",
+   "abilities": [
+    "C10"
+   ]
+  },
+  {
+   "id": "RES-FIN-006",
+   "field": "金融教育",
+   "source": "Kaiser et al.（2022）",
+   "title": "金融教育の効果",
+   "grade": "A",
+   "abilities": [
+    "C10"
+   ]
+  },
+  {
+   "id": "RES-ENT-001",
+   "field": "起業家教育",
+   "source": "欧州委員会 EntreComp",
+   "title": "起業家能力15項目の枠組み",
+   "grade": "F",
+   "abilities": [
+    "C08",
+    "C09",
+    "C11",
+    "C12"
+   ]
+  },
+  {
+   "id": "RES-ENT-002",
+   "field": "起業家教育",
+   "source": "Rosendahl Huber et al.（2014）",
+   "title": "小学生の起業家教育（実験研究）",
+   "grade": "B",
+   "abilities": [
+    "C08",
+    "C11"
+   ]
+  },
+  {
+   "id": "RES-LRN-001",
+   "field": "学習方法",
+   "source": "Dunlosky et al.（2013）",
+   "title": "効果的な学習方法（想起練習・分散学習）",
+   "grade": "A",
+   "abilities": [
+    "C07"
+   ]
+  }
+ ]
+}

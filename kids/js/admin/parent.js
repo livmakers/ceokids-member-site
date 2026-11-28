@@ -2,10 +2,17 @@
 import { D } from '../data.js';
 import { S, save, mine, totalStars, isStudy, units, unitPassed, COURSE, TIERS, currentKyu, medalOf } from '../store.js';
 import { boot, head, esc, P, fmtFull, statusTag, typeLabel } from './common.js';
+import { kgiTable, kgiForm, wireKgi } from './kgi.js';
 
 const monthStart = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); };
 
 const views = {
+  kgi(el, rerender) {
+    el.innerHTML = `${head('保護者の画面', `${esc(S.profile.nickname)} さんの成長指標（12能力）`, '本人・講師・保護者の観察を合わせて、過去のお子さまとの比較で成長を確かめます。他のお子さまとの比較や順位づけはしません。')}
+    <section class="sheet"><h2>12能力の変化</h2>${kgiTable()}</section>
+    ${S.settings.tier !== 'kids' ? `<section class="sheet"><h2>ご家庭での様子を記録する</h2><p class="muted">ご家庭で見られた様子に一番近い段階を選んでください（分からない項目は空欄で大丈夫です）。</p>${kgiForm('parent', 'ご家庭での様子（任意）')}</section>` : ''}`;
+    wireKgi(el, 'parent', rerender);
+  },
   report(el) {
     const ms = monthStart();
     const cnt = (arr) => arr.filter((x) => x.t >= ms).length;
@@ -41,6 +48,6 @@ const views = {
 
 boot({
   id: 'parent', label: '保護者ページ', who: () => `${S.profile.nickname} さんの保護者`,
-  nav: [{ label: '保護者', items: [['report', '今月の成長レポート'], ['approve', '作品の公開の確認'], ['messages', '先生とのやり取り'], ['tips', '声かけヒント']] }],
+  nav: [{ label: '保護者', items: [['report', '今月の成長レポート'], ['kgi', '成長指標（12能力）'], ['approve', '作品の公開の確認'], ['messages', '先生とのやり取り'], ['tips', '声かけヒント']] }],
   views,
 });

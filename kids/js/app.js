@@ -1,7 +1,7 @@
 // 子ども画面の入口：画面の枠（上の帯・ヘッダー・下のタブ）と、場所の切り替え（#/home など）
 import { D, loadData } from './data.js';
 import { S, T, Tp, save, load, visit, unreadCount, checkProgress, onExternalChange, TIERS, GRADES, gradeIdx, setGrade, tierOfGrade, adult, TIER_ORDER, isStudy, COURSE, currentKyu, medalOf } from './store.js';
-import { STUDY_ROUTES, STUDY_TABS, studyTitle } from './study/study.js';
+import { STUDY_ROUTES, STUDY_TABS, studyTitle, studyTabOf } from './study/study.js';
 import { icon } from './art.js';
 import { me } from './ui.js';
 import { demoBar } from './bar.js';
@@ -78,7 +78,7 @@ function route() {
   view.classList.remove('view-in'); void view.offsetWidth; view.classList.add('view-in');
   mod.render(view, sub);
   const tabIds = (study ? STUDY_TABS : TABS).map(([id]) => id);
-  tabs(tabIds.includes(r) ? r : (r === 'cases' ? 'learn' : ''));
+  tabs(tabIds.includes(r) ? r : (study ? (studyTabOf[r] ?? '') : ''));
   header(); if (study) $('#bgphoto').classList.remove('on'); else photo(r);
   const p = !study && D.places.places.find((x) => x.id === r);
   const name = study ? studyTitle[r] : (p ? Tp(p.name) : '');

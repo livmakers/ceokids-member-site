@@ -2,6 +2,7 @@
 import { D } from '../data.js';
 import { S, save, kidName, ideaStage, TIERS, unitById, units, unitPassed } from '../store.js';
 import { detect } from '../safety.js';
+import { kgiTable, kgiForm, wireKgi } from './kgi.js';
 import { boot, head, esc, P, fmtFull, flagHtml } from './common.js';
 
 const tplButtons = () => `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${D.content.teacherTemplates.map((t, i) => `<button type="button" class="btn ghost small tpl" data-i="${i}">テンプレ${i + 1}</button>`).join('')}</div>`;
@@ -13,14 +14,20 @@ const STAGE = ['たね', '芽', 'つぼみ', '花'];
 
 const ST = { submitted: ['確認待ち', 'warn'], checked: ['確認済み', 'online'], returned: ['再提出を依頼', 'offline'] };
 const views = {
+  kgi(el, rerender) {
+    el.innerHTML = `${head('先生（子ども対応）', '成長指標の記録（12能力×5段階）', `${esc(kidName('me'))} さんの観察記録です。授業での様子・提出物・作品から、過去の本人と比べて記録します。保護者向けレポートに反映されます。`)}
+    <section class="sheet"><h2>これまでの記録</h2>${kgiTable()}</section>
+    ${S.settings.tier !== 'kids' ? `<section class="sheet"><h2>今回の観察を記録する</h2>${kgiForm('teacher', '講師コメント（例：自分の考えを理由とともに説明できるようになりました。次は…）')}</section>` : ''}`;
+    wireKgi(el, 'teacher', rerender);
+  },
   tasks(el, rerender) {
     const list = [...(S.study?.tasks || [])].sort((a, b) => (a.status === 'submitted' ? -1 : 0) - (b.status === 'submitted' ? -1 : 0) || b.t - a.t);
     const me = S.settings.tier !== 'kids' ? units() : [];
-    el.innerHTML = `${head('先生（子ども対応）', '実践課題の添削（小4以上）', '学習コースの単元ごとの実践課題です。コメントを返すと、本人の画面に「講師から」として届きます。')}
+    el.innerHTML = `${head('先生（子ども対応）', '実践課題の添削（小4以上）', '学習コースの実生活ミッションと発表です。コメントを返すと、本人の画面に「講師から」として届きます。')}
     ${me.length ? `<section class="sheet"><h2>${esc(kidName('me'))} さんの習熟度（${esc(TIERS[S.settings.tier])}）</h2><p>${me.filter((u) => unitPassed(u.id)).length} / ${me.length} 単元合格</p>
       <div class="table-wrap"><table class="data"><thead><tr><th>級</th><th>単元</th><th>確認テスト最高点</th><th>受験回数</th></tr></thead><tbody>${me.map((u) => { const t = S.study.tests[u.id]; return `<tr><td>${u.kyu}級</td><td>${esc(u.title)}</td><td>${t ? Math.round(t.best * 100) + '%' : '—'}</td><td>${t ? t.tries : '—'}</td></tr>`; }).join('')}</tbody></table></div></section>` : ''}
-    ${list.map((k) => { const u = unitById(k.unit); return `<section class="sheet"><h3 style="margin-top:0"><span class="tag ${ST[k.status]?.[1] || ''}">${ST[k.status]?.[0] || ''}</span> ${esc(kidName(k.kid))} ／ ${u ? `${u.kyu}級 ${esc(u.title)}` : ''} <span class="muted">${fmtFull(k.t)}</span></h3>
-      ${u ? `<p class="muted">課題：${esc(u.task.prompt)}</p>` : ''}<p style="white-space:pre-wrap">${flagHtml(k.text)}</p>
+    ${list.map((k) => { const u = unitById(k.unit); return `<section class="sheet"><h3 style="margin-top:0"><span class="tag ${ST[k.status]?.[1] || ''}">${ST[k.status]?.[0] || ''}</span> ${esc(kidName(k.kid))} ／ ${u ? `${u.kyu}級 ${esc(u.title)}（実生活ミッション）` : '発表スタジオ'} <span class="muted">${fmtFull(k.t)}</span></h3>
+      ${u ? `<p class="muted">課題：${esc(u.mission.prompt)}</p>` : ''}<p style="white-space:pre-wrap">${flagHtml(k.text)}</p>
       ${(k.fb || []).map((f) => `<p class="notice" style="margin:4px 0">講師：${esc(f.text)}</p>`).join('')}
       <div class="reply" style="margin-top:8px"><textarea rows="3" data-for="${k.id}" placeholder="添削コメント（良い点 → 改善点 → 次の一歩 の順がおすすめ）"></textarea>
       <p style="margin:6px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn accent small ok" data-id="${k.id}">コメントして確認済みにする</button><button class="btn ghost small re" data-id="${k.id}">再提出を依頼する</button></p></div></section>`; }).join('') || '<div class="notice">提出された課題はありません。</div>'}`;
@@ -90,6 +97,6 @@ const views = {
 
 boot({
   id: 'teacher', label: '先生（子ども対応）', who: () => S.teacher,
-  nav: [{ label: '子ども対応', items: [['kids', '担当の子ども'], ['tasks', '実践課題の添削（小4以上）'], ['comments', 'コメント返信'], ['steps', 'ステップ達成の承認（年長〜小3）'], ['messages', 'せんせいポスト']] }],
+  nav: [{ label: '子ども対応', items: [['kids', '担当の子ども'], ['tasks', '実生活ミッション・発表の添削（小4以上）'], ['kgi', '成長指標の記録（12能力）'], ['comments', 'コメント返信'], ['steps', 'ステップ達成の承認（年長〜小3）'], ['messages', 'せんせいポスト']] }],
   views,
 });

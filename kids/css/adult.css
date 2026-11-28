@@ -5,3 +5,4 @@
 .main .cards .card h2{margin-top:0}
 mark{line-height:1.6}
 .main table.data{min-width:600px}
+.grid-kgi{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:0 0 10px}.grid-kgi label{display:flex;flex-direction:column;gap:3px;font-size:.9em}.grid-kgi select{padding:6px;border:1px solid #d8dde6;border-radius:6px}.kgiform textarea{width:100%}
