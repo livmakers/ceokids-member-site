@@ -42,7 +42,7 @@ img { max-width: 100%; }
 .main { padding: 32px 40px 72px; max-width: 1160px; width: 100%; }
 .topbar { display: none; }
 @media (max-width: 900px) {
-  .shell { grid-template-columns: 1fr; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
   .side { position: fixed; inset: 0 auto 0 0; width: 260px; transform: translateX(-100%); z-index: 30; }
   .side.open { transform: none; box-shadow: 0 0 0 100vmax rgba(10,16,32,.45); }
   .topbar { display: flex; align-items: center; justify-content: space-between; background: var(--navy-900); padding: 10px 16px; position: sticky; top: 0; z-index: 20; }
@@ -191,3 +191,31 @@ details.fold[open] { background: #f9fafc; border: 1px solid var(--line); border-
 .cal .today { box-shadow: inset 0 0 0 2px var(--navy); color: var(--navy); font-weight: 700; }
 
 @media print { .side, .topbar { display: none; } .shell { display: block; } }
+
+/* ===== v2：コースカード・Q&A・悩みから探す ===== */
+.small { font-size: 13px; }
+.mb0 { margin-bottom: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; display: flex; flex-direction: column; }
+.card > img, .card > .ph { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: var(--navy-50); }
+.card .body { padding: 14px 18px 16px; flex: 1; }
+.card h2 { margin: .4rem 0 .4rem; font-size: 1rem; }
+.card p { font-size: 14px; }
+.card details summary { cursor: pointer; font-size: 13px; color: var(--navy); }
+.qa details { border-bottom: 1px solid var(--line); }
+.qa details:last-child { border-bottom: 0; }
+.qa summary { cursor: pointer; padding: 12px 0 12px 2em; font-weight: 700; list-style: none; position: relative; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary::before { content: 'Q'; position: absolute; left: 0; top: 12px; font-family: var(--num); color: var(--orange); font-weight: 700; }
+.qa details[open] summary { color: var(--navy); }
+.qa .ans { padding: 0 0 14px 2em; position: relative; }
+.qa .ans::before { content: 'A'; position: absolute; left: 0; top: 0; font-family: var(--num); color: var(--teal); font-weight: 700; }
+.problems { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.problems a { display: block; border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: var(--r); padding: 12px 14px; background: #fff; color: var(--ink); }
+.problems a:hover { text-decoration: none; border-color: var(--line-2); border-left-color: var(--navy); }
+.problems strong { display: block; color: var(--navy); margin-bottom: 4px; }
+.problems span { font-size: 13px; color: var(--ink-2); display: block; line-height: 1.6; }
+dl.facts { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 6px 14px; margin: 0 0 12px; }
+dl.facts dt { color: var(--ink-3); font-size: 13px; }
+dl.facts dd { margin: 0; }
+.actions select, .actions input { max-width: 100%; }

@@ -7,7 +7,7 @@ export async function GET(req: Request) {
   const bucket = url.searchParams.get('b') || '';
   const path = url.searchParams.get('p') || '';
   const name = url.searchParams.get('n') || undefined;
-  if (!['contracts', 'materials', 'articles'].includes(bucket) || !path) return new NextResponse('Not found', { status: 404 });
+  if (!['contracts', 'materials', 'articles', 'reports'].includes(bucket) || !path) return new NextResponse('Not found', { status: 404 });
   const supabase = await createClient();
   const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 60, { download: name || true });
   if (error || !data) return new NextResponse('このファイルを閲覧する権限がありません。', { status: 403 });

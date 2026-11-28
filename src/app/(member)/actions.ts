@@ -48,6 +48,7 @@ export async function updateClassroom(fd: FormData) {
   if (!profile.classroom_id) back('/classroom', '教室が未設定です。本部にお問い合わせください。', 'err');
   const { error } = await supabase.from('classrooms').update({
     phone: str(fd.get('phone')), website: str(fd.get('website')), sns: str(fd.get('sns')), intro: str(fd.get('intro')),
+    hours: str(fd.get('hours')), access: str(fd.get('access')), teacher_name: str(fd.get('teacher_name')),
   }).eq('id', profile.classroom_id);
   if (error) back('/classroom', '保存できませんでした：' + error.message, 'err');
   revalidatePath('/classroom'); back('/classroom', '教室情報を保存しました。');
@@ -154,4 +155,50 @@ export async function changePassword(fd: FormData) {
   const { error } = await supabase.auth.updateUser({ password: p });
   if (error) back('/account', '変更できませんでした：' + error.message, 'err');
   back('/account', 'パスワードを変更しました。');
+}
+
+/* ---------- Q&A回答集 ---------- */
+export async function saveFaq(fd: FormData) {
+  const { supabase, profile } = await requireUser();
+  const question = str(fd.get('question')); const answer = str(fd.get('answer'));
+  if (!question || !answer) back('/faq', '質問と回答を入力してください。', 'err');
+  const id = str(fd.get('id'));
+  const row = { category: str(fd.get('category')) || 'その他', question, answer };
+  const { error } = id
+    ? await supabase.from('faqs').update({ ...row, updated_at: new Date().toISOString() }).eq('id', id)
+    : await supabase.from('faqs').insert({ ...row, author_id: profile.id, source: 'classroom' });
+  if (error) back('/faq', '保存できませんでした：' + error.message, 'err');
+  revalidatePath('/faq'); back('/faq', id ? '更新しました。' : '回答集に追加しました。');
+}
+export async function deleteFaq(fd: FormData) {
+  const { supabase } = await requireUser();
+  await supabase.from('faqs').delete().eq('id', String(fd.get('id')));
+  revalidatePath('/faq'); back('/faq', '削除しました。');
+}
+
+/* ---------- 実施報告・アンケート・感想文 ---------- */
+export async function createReport(fd: FormData) {
+  const { supabase, profile } = await requireUser();
+  const kind = String(fd.get('kind'));
+  const title = str(fd.get('title')); const body = str(fd.get('body'));
+  const path = str(fd.get('file_path'));
+  if (!['curriculum', 'survey', 'essay'].includes(kind)) back('/reports/new', '種類を選んでください。', 'err');
+  if (!title || (!body && !path)) back(`/reports/new?kind=${kind}`, 'タイトルと、本文またはファイルを入れてください。', 'err');
+  if (path && !path.startsWith(profile.id + '/')) back('/reports/new', 'ファイルの保存先が正しくありません。', 'err');
+  const classroom_id = profile.role === 'admin' ? (str(fd.get('classroom_id')) || profile.classroom_id) : profile.classroom_id;
+  if (!classroom_id && profile.role !== 'admin') back('/reports/new', '教室が未設定です。本部にお問い合わせください。', 'err');
+  const { data, error } = await supabase.from('reports').insert({
+    kind, title, body: body ?? '', classroom_id, author_id: profile.id,
+    course_id: str(fd.get('course_id')), held_on: str(fd.get('held_on')),
+    attachment_path: path, attachment_name: str(fd.get('file_name')),
+  }).select('id').single();
+  if (error) back(`/reports/new?kind=${kind}`, '投稿できませんでした：' + error.message, 'err');
+  revalidatePath('/reports'); redirect(`/reports/${data!.id}?msg=${encodeURIComponent('投稿しました。')}`);
+}
+export async function deleteReport(fd: FormData) {
+  const { supabase } = await requireUser();
+  const { data } = await supabase.from('reports').select('attachment_path').eq('id', String(fd.get('id'))).single();
+  await supabase.from('reports').delete().eq('id', String(fd.get('id')));
+  if (data?.attachment_path) await supabase.storage.from('reports').remove([data.attachment_path]);
+  revalidatePath('/reports'); back('/reports', '削除しました。');
 }

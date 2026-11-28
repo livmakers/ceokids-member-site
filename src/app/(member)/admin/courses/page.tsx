@@ -15,6 +15,7 @@ function CourseForm({ c, sort }: { c?: any; sort?: number }) {
         <div className="field"><label>表示順</label><input type="number" name="sort" defaultValue={c?.sort ?? sort} /></div>
       </div>
       <div className="field"><label>紹介ページURL</label><input type="url" name="url" defaultValue={c?.url ?? ''} /></div>
+      <div className="field"><label>画像URL（コース一覧に表示）</label><input type="url" name="image_url" defaultValue={c?.image_url ?? ''} /></div>
       <div className="field"><label>説明</label><input type="text" name="description" defaultValue={c?.description ?? ''} /></div>
       <div><Submit>{c ? '更新' : 'コースを追加'}</Submit></div>
     </form>

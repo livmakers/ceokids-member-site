@@ -32,3 +32,4 @@ export function str(v: FormDataEntryValue | null) {
   const s = (v ?? '').toString().trim();
   return s === '' ? null : s;
 }
+export const REPORT_KIND: Record<string, string> = { curriculum: 'カリキュラム実施報告', survey: '保護者アンケート', essay: '生徒の感想文' };
