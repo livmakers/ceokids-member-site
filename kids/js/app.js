@@ -28,7 +28,7 @@ function applySettings() {
   const b = document.body;
   b.classList.toggle('mode-easy', S.settings.mode !== 'std' && S.settings.tier === 'kids');
   TIER_ORDER.forEach((t) => b.classList.toggle('tier-' + t, S.settings.tier === t));
-  if (S.settings.tier === 'pro') b.classList.add('tier-senior'); // 大学生・社会人は高校生の見た目をベースにする
+  if (['middle', 'pro'].includes(S.settings.tier)) b.classList.add('tier-senior'); // 中学生・大学生・社会人は高校生の見た目をベースにする
   b.classList.toggle('study', isStudy());
   b.classList.toggle('no-furi', !S.settings.furi);
   b.classList.toggle('still', !!S.settings.still);
@@ -109,8 +109,8 @@ function onboarding() {
   $('#tabbar').innerHTML = ''; $('#khead').innerHTML = '';
   view.innerHTML = `<section class="kcard center" style="margin-top:16px">${me('happy', 110)}
     <h1>CEOキッズへようこそ</h1><p>学年を選んでください（いまの がくねんを えらんでね）<br><small class="muted">学年に合わせて、画面と学習内容が自動で切り替わります。毎年4月に自動で進級します。</small></p>
-    <div class="grid3" style="margin-top:12px">${GRADES.map((g, i) => `<button class="kbtn ${({ kids: '', junior: 'sky', senior: 'mint', pro: 'sky' })[tierOfGrade(i)]} small" data-g="${i}" style="width:100%">${g}</button>`).join('')}</div>
-    <p class="muted" style="margin-top:14px">年長〜小3：しまコース（遊びながら学ぶ）／ 小4〜中3：スタンダード学習コース ／ 高校生：ビジネス基礎コース ／ 大学生・社会人：実務コース</p></section>`;
+    <div class="grid3" style="margin-top:12px">${GRADES.map((g, i) => `<button class="kbtn ${({ kids: '', junior: 'sky', middle: 'mint', senior: 'mint', pro: 'sky' })[tierOfGrade(i)]} small" data-g="${i}" style="width:100%">${g}</button>`).join('')}</div>
+    <p class="muted" style="margin-top:14px">年長〜小3：しまコース（遊びながら学ぶ）／ 小4〜小6：スタンダード学習コース ／ 中学生：ビジネス基礎コース ／ 高校生：ビジネス応用コース ／ 大学生・社会人：実務コース</p></section>`;
   view.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => { setGrade(+b.dataset.g); applySettings(); document.dispatchEvent(new CustomEvent('kids:grade')); location.hash = '#/home'; route(); });
 }
 

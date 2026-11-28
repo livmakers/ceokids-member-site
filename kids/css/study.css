@@ -140,3 +140,9 @@ body.study .alloc span{display:flex;align-items:center;gap:6px}
 body.study .alloc span i{width:10px;height:10px;border-radius:2px;display:inline-block}
 body.study .alloc span b{margin-left:auto}
 body.study .alloc input[type=range]{width:100%}
+/* 複利ラボ */
+body.study .ok-mark{color:#0f8a5f;font-weight:700;margin-left:6px}
+body.study .ng-mark{color:#b4412c;font-weight:700;margin-left:6px;font-size:.9em}
+body.study .drill .row{gap:6px;align-items:center;flex-wrap:wrap}
+body.study .kcard.peach small{display:block}
+body.study .tscroll{overflow-x:auto;max-width:100%} body.study .tscroll .stable{font-size:.88em;min-width:0} body.study .tscroll td,body.study .tscroll th{white-space:nowrap;padding-left:6px;padding-right:6px}

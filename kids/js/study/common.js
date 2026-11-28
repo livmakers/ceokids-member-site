@@ -2,7 +2,7 @@
 import { D } from '../data.js';
 import { S, Tp, tier, units, unitPassed, medalOf } from '../store.js';
 
-// 言葉づかい：小4〜中3はです・ます調、高校生以上は講義・ビジネス調
+// 言葉づかい：小4〜小6はです・ます調、中学生以上はである調（講義・ビジネス調）
 export const J = (junior, adult) => (tier() === 'junior' ? junior : adult);
 export const pct = (v) => `${Math.round((v || 0) * 100)}%`;
 export const PASS = () => D.study?.passRate ?? 0.8;

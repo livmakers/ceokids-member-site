@@ -62,17 +62,17 @@ export function reset() { try { localStorage.removeItem(KEY); } catch {} S = see
 export function onExternalChange(fn) { window.addEventListener('storage', (e) => { if (e.key === KEY) { load(); fn(); } }); }
 
 // 文言：やさしい版／ふつう版を切り替え。{漢字|かんじ} はふりがなに。
-// パート：kids＝年長〜小3／junior＝小4〜中3／senior＝高校生／pro＝大学生・社会人
-export const TIERS = { kids: '年長〜小3', junior: '小4〜中3', senior: '高校生', pro: '大学生・社会人' };
-export const TIER_ORDER = ['kids', 'junior', 'senior', 'pro'];
+// パート：kids＝年長〜小3／junior＝小4〜小6／middle＝中学生／senior＝高校生／pro＝大学生・社会人
+export const TIERS = { kids: '年長〜小3', junior: '小4〜小6', middle: '中学生', senior: '高校生', pro: '大学生・社会人' };
+export const TIER_ORDER = ['kids', 'junior', 'middle', 'senior', 'pro'];
 export const tier = () => S?.settings.tier || 'kids';
-// 高校生以上（見た目・言葉づかいが大人向け）
-export const adult = () => tier() === 'senior' || tier() === 'pro';
+// 中学生以上（見た目・言葉づかい・漢字表記が大人向け。である調）
+export const adult = () => ['middle', 'senior', 'pro'].includes(tier());
 // 小4以上は「学習コース」（島・コイン・ゲームは年長〜小3だけ）
 export const isStudy = () => tier() !== 'kids';
-export const COURSE = { kids: 'しまコース', junior: 'スタンダード学習コース', senior: 'ビジネス基礎コース', pro: '実務コース' };
+export const COURSE = { kids: 'しまコース', junior: 'スタンダード学習コース', middle: 'ビジネス基礎コース', senior: 'ビジネス応用コース', pro: '実務コース' };
 // 文言のキー：e＝やさしい版、s＝ふつう版、a＝高校生以上の版（無ければ s → e の順に使う）
-const textKey = () => tier() === 'pro' ? 'p' : tier() === 'senior' ? 'a' : (S?.settings.mode === 'std' ? 's' : 'e');
+const textKey = () => tier() === 'pro' ? 'p' : (tier() === 'senior' || tier() === 'middle') ? 'a' : (S?.settings.mode === 'std' ? 's' : 'e');
 export function pick(x) {
   if (x == null) return '';
   if (typeof x === 'string') x = D.copy?.[x] ?? x;
@@ -82,7 +82,7 @@ export function pick(x) {
 }
 // 学年 → パートを自動で決める。学年は登録した年度から毎年4月に自動で1つ上がる。
 export const GRADES = ['年長', '小1', '小2', '小3', '小4', '小5', '小6', '中1', '中2', '中3', '高1', '高2', '高3', '大学生・社会人'];
-export const tierOfGrade = (i) => i <= 3 ? 'kids' : i <= 9 ? 'junior' : i <= 12 ? 'senior' : 'pro';
+export const tierOfGrade = (i) => i <= 3 ? 'kids' : i <= 6 ? 'junior' : i <= 9 ? 'middle' : i <= 12 ? 'senior' : 'pro';
 export const acadYear = (d = new Date()) => d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1;
 export function gradeIdx() {
   const g = S.profile.grade; if (!g) return null;
@@ -109,7 +109,8 @@ export function setTier(t) {
 export const T = (x) => rb(pick(x));
 export const Tp = (x) => plain(pick(x));
 // その子のパート向けか（tiers が無いものは全パート共通）
-export const forTier = (item) => !item.tiers || item.tiers.includes(tier());
+// 中学生は、専用の指定が無ければ高校生向けの教材も使う
+export const forTier = (item) => !item.tiers || item.tiers.includes(tier()) || (tier() === 'middle' && item.tiers.includes('senior'));
 
 export const kidName = (id) => id === 'me' ? S.profile.nickname : (S.kids.find((k) => k.id === id)?.nickname ?? '？');
 
@@ -185,7 +186,7 @@ export function checkProgress() {
 }
 // 学習コースは「単元の確認テストで80%以上」＝その級に合格
 export const units = (t = tier()) => D.study?.[t] || [];
-export const unitById = (id) => ['junior', 'senior', 'pro'].flatMap((t) => units(t)).find((u) => u.id === id);
+export const unitById = (id) => ['junior', 'middle', 'senior', 'pro'].flatMap((t) => units(t)).find((u) => u.id === id);
 export const testOf = (id) => S.study.tests[id];
 export const unitPassed = (id) => (S.study.tests[id]?.best || 0) >= (D.study?.passRate ?? 0.8);
 export const kenteiLevels = () => isStudy() && units().length
@@ -198,10 +199,12 @@ export function ensureStudy() {
   const t = tier(); if (t === 'kids' || S.study.seeded[t] || !units(t).length) return;
   S.study.seeded[t] = true; const u = units(t)[0]; const now = Date.now(), day = 864e5;
   const sample = { junior: ['母に聞くと「人の話を最後まで聞くところ」と言われました。自分では「計画を立てるのが得意」だと思っていたので意外でした。聞く力も、チームで役立つ強みだと気づきました。', '家族の言葉をそのまま書けていて、とても良いです。「聞く力」と「計画する力」はリーダーに必要な組み合わせです。次の単元では、この強みを失敗から立ち直る場面で使ってみましょう。'],
-    senior: ['地元で農業法人を経営する方のインタビュー記事を読みました。軸は「農業を若い人が選ぶ仕事にする」。私の「地域に仕事を増やしたい」という軸と近く、収益性を先に考える姿勢は自分にない視点でした。', '情報源と相手の軸を正確に押さえています。「収益性を先に考える」という気づきは重要です。次は、あなたの軸を実現するために、3年以内に身につけたい力を1つ具体化してみてください。'],
-    pro: ['判断基準：①顧客の手間を減らすか ②3年で投資を回収できるか ③任せられる人がいるか。直近の新システム導入は①②は満たすが③が弱く、担当者の育成計画を先に作るべきだったと評価します。', '基準が具体的で、実際の判断に当てはめられています。③の弱点を自分で特定できた点が良いです。次の単元で、撤退基準も同じ形式で数値化してみてください。'] }[t];
+    middle: ['父に聞いた私の強みは「最後までやり切る粘り強さ」であった。自分では「人前で話すこと」が強みだと考えていたため、評価が分かれた。部活動で毎朝の自主練習を2年間続けた事実は、粘り強さの根拠になる。この強みは、時間のかかる研究職や、事業を長く続ける経営者に生かせると考える。', '他者の評価と自己評価を分けて書き、事実を根拠に挙げられています。「続ける力」は複利で成果を大きくする土台です。次の単元では、この力を数字の目標に落とし込んでみてください。'],
+    senior: ['地元で農業法人を経営する人物のインタビュー記事を読んだ。軸は「農業を若者が選ぶ仕事にする」ことである。私の「地域に仕事を増やす」という軸と近いが、収益性を先に設計する姿勢は自分に欠けていた視点である。', '情報源と相手の軸を正確に押さえています。「収益性を先に設計する」という気づきは重要です。次は、あなたの軸を実現するために、3年以内に身につける力を1つ具体化してください。'],
+    pro: ['判断基準：①顧客の手間を減らすか ②3年で投資を回収できるか ③任せられる人材がいるか。直近の新システム導入は①②を満たすが③が弱く、担当者の育成計画を先に作るべきであった。', '基準が具体的で、実際の判断に当てはめられています。③の弱点を自分で特定できた点が良いです。次の単元で、撤退基準も同じ形式で数値化してください。'] }[t];
   const hello = { junior: '新しいコースへようこそ。わからないことがあれば、ここからいつでも質問してください。単元の実生活ミッションには、毎回コメントを返します。',
-    senior: 'ビジネス基礎コースへようこそ。クイズ・ケースで理解度を確かめ、実生活ミッションで考えを深めていきましょう。質問はいつでも受け付けています。',
+    middle: 'ビジネス基礎コースへようこそ。このコースでは、複利の考え方を軸に、お金・社会・会社の仕組みを学びます。実生活ミッションには毎回コメントを返します。質問はいつでも受け付けています。',
+    senior: 'ビジネス応用コースへようこそ。各単元は具体的な事例をもとにしたケース演習です。数字で考え、自分の判断を言葉にしてください。添削は通常3日以内にお返しします。',
     pro: '実務コースへようこそ。各単元の実生活ミッションは、ご自身の業務に置き換えて取り組むと効果的です。添削は通常3日以内にお返しします。' }[t];
   S.messages.push({ id: 'ms' + now + t, kid: 'me', tier: t, from: 'teacher', t: now - day, text: hello, read: false });
   S.study.tasks.push({ id: 'tk' + now + t, kid: 'me', tier: t, unit: u.id, text: sample[0], t: now - 7 * day, status: 'checked', sample: true,
@@ -210,12 +213,12 @@ export function ensureStudy() {
   S.study.tests[u.id] = { best: 1, tries: 1, last: 1, t: now - 8 * day, passT: now - 8 * day, reviews: [1], hist: [{ t: now - 8 * day, s: 1 }, { t: now - 7 * day, s: 1, review: 1 }], sample: true };
   S.study.steps[u.id] = Object.fromEntries(D.study.steps.map((x) => [x.id, now - 8 * day]));
   // 成長指標の見本（講師の観察：3カ月前と今月）
-  const base = { junior: [2, 2, 2, 3, 2, 2, 2, 2, 2, 1, 1, 1], senior: [3, 2, 3, 3, 3, 3, 2, 3, 2, 2, 2, 2], pro: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2] }[t];
+  const base = { junior: [2, 2, 2, 3, 2, 2, 2, 2, 2, 1, 1, 1], middle: [2, 2, 3, 3, 2, 2, 2, 2, 2, 2, 1, 1], senior: [3, 2, 3, 3, 3, 3, 2, 3, 2, 2, 2, 2], pro: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2] }[t];
   const up = [1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0];
   const v = (arr) => Object.fromEntries(D.study.abilities.map((a, i) => [a.id, Math.min(5, arr[i])]));
   S.kgi.teacher.push({ t: now - 90 * day, tier: t, v: v(base), note: '入会時の観察（見本）' }, { t: now - 3 * day, tier: t, v: v(base.map((x, i) => x + up[i])), note: '自分の考えを理由とともに説明できるようになりました。次は仲間の異なる意見を取り入れ、アイデアを改善してみましょう。' });
 }
-// 合格記録はパートごと（kids＝ブロンズ／junior＝シルバー／senior＝ゴールド／pro＝プラチナ）。上のパートに進んでも消えずに積み上がる。
+// 合格記録はパートごと（kids＝ブロンズ／junior＝シルバー／middle＝ゴールド／senior＝プラチナ／pro＝ダイヤモンド）。上のパートに進んでも消えずに積み上がる。
 export const passed = (t = tier()) => (S.kenteiPassed[t] ||= {});
 function migrateKentei() {
   const k = S.kenteiPassed || {}; if (Object.keys(k).some((x) => /^\d+$/.test(x))) S.kenteiPassed = { [S.settings.tier || 'kids']: k };

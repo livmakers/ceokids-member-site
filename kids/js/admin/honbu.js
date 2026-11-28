@@ -8,7 +8,7 @@ const TYPE_JA = { quiz: 'クイズ', estimate: 'ねだん予想', checklist: '�
 
 const views = {
   research(el) {
-    const R = D.research.items; const tiers = [['junior', '小4〜中3'], ['senior', '高校生'], ['pro', '大学生・社会人']];
+    const R = D.research.items; const tiers = [['junior', '小4〜小6'], ['middle', '中学生'], ['senior', '高校生'], ['pro', '大学生・社会人']];
     const used = (id) => tiers.map(([t, l]) => `${l} ${(D.study[t] || []).filter((u) => u.research.includes(id)).length}`).join('／');
     el.innerHTML = `${head('本部（子ども会員）', '教材の根拠（研究データベース）', esc(D.research._note))}
     <section class="sheet"><h2>区分</h2><p>A：質の高いメタ分析・系統的レビュー（主要方針）／B：ランダム化比較試験等（教材・指導）／C：縦断・観察研究（発達特性）／F：公的・国際教育基準（到達目標・体系）／H：理論・独自仮説（実証対象）</p></section>
