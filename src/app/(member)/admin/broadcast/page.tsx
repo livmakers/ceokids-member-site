@@ -17,7 +17,7 @@ export default async function BroadcastPage({ searchParams }: { searchParams: Pr
   const nMail = (ppl ?? []).filter((p) => p.email).length; const nLine = (ppl ?? []).filter((p) => p.line_user_id).length;
   return (
     <>
-      <PageHead eyebrow="Admin / Broadcast" title="一斉配信" lead={`教室アカウントへメール・LINEで一斉に連絡します。現在の宛先：メール ${nMail}件／LINE連携 ${nLine}件。`} />
+      <PageHead eyebrow="本部管理" title="一斉配信" lead={`教室アカウントへメール・LINEで一斉に連絡します。現在の宛先：メール ${nMail}件／LINE連携 ${nLine}件。`} />
       <Flash msg={sp.msg} err={sp.err} />
       {!process.env.RESEND_API_KEY && <div className="notice warn">メール送信の鍵（RESEND_API_KEY）が未設定のため、メールは送信されません。</div>}
       {!process.env.LINE_CHANNEL_ACCESS_TOKEN && <div className="notice warn">LINEの鍵（LINE_CHANNEL_ACCESS_TOKEN）が未設定のため、LINEは送信されません。</div>}

@@ -20,7 +20,7 @@ export default async function ClassroomsPage({ searchParams }: { searchParams: P
   const qs = (o: Record<string, string | undefined>) => '?' + new URLSearchParams(Object.entries({ ...sp, ...o }).filter(([, v]) => v) as any).toString();
   return (
     <>
-      <PageHead eyebrow="Network" title="全国の加盟教室" lead={`${all?.length ?? 0}教室。都道府県・授業形式で絞り込めます。`} />
+      <PageHead eyebrow="つながる" title="全国の加盟教室" lead={`${all?.length ?? 0}教室。都道府県・授業形式で絞り込めます。`} />
       <form className="actions reveal" style={{ marginBottom: 16 }}>
         <select name="pref" defaultValue={sp.pref ?? ''} style={{ width: 'auto' }}><option value="">すべての地域</option>{prefs.map((p) => <option key={p}>{p}</option>)}</select>
         <select name="f" defaultValue={sp.f ?? ''} style={{ width: 'auto' }}><option value="">すべての形式</option><option value="offline">対面あり</option><option value="online">オンラインあり</option></select>

@@ -18,7 +18,7 @@ export default async function AdminClassrooms({ searchParams }: { searchParams: 
   const list = (rooms ?? []).filter((r) => !sp.q || r.name.includes(sp.q) || (r.prefecture ?? '').includes(sp.q));
   return (
     <>
-      <PageHead eyebrow="Admin / Classrooms" title="教室・アカウント" lead="教室をクリックすると、ログインアカウントの発行・契約コースの登録ができます。" />
+      <PageHead eyebrow="本部管理" title="教室・アカウント" lead="教室をクリックすると、ログインアカウントの発行・契約コースの登録ができます。" />
       <Flash msg={sp.msg} err={sp.err} />
       <form className="actions reveal" style={{ marginBottom: 16 }}><input type="text" name="q" defaultValue={sp.q} placeholder="教室名・都道府県で検索" style={{ maxWidth: 320 }} /><button className="btn small">検索</button></form>
       <section className="sheet reveal table-wrap">

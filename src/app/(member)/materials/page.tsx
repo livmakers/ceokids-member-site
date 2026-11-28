@@ -14,7 +14,7 @@ export default async function MaterialsPage({ searchParams }: { searchParams: Pr
   const { data } = await q;
   return (
     <>
-      <PageHead eyebrow="Materials" title="SNS発信素材" lead="ビジネスコンテストの結果やメディア掲載など、各教室のSNSで発信できる公式素材です。画像・資料をダウンロードし、投稿例文をコピーしてお使いください。" />
+      <PageHead eyebrow="学ぶ・伝える" title="SNS発信素材" lead="ビジネスコンテストの結果やメディア掲載など、各教室のSNSで発信できる公式素材です。画像・資料をダウンロードし、投稿例文をコピーしてお使いください。" />
       <div className="actions reveal" style={{ marginBottom: 16 }}>
         <Link className={`tag ${!k ? 'solid' : ''}`} href="/materials">すべて</Link>
         {Object.entries(MATERIAL_KIND).map(([key, label]) => <Link key={key} className={`tag ${k === key ? 'solid' : ''}`} href={`/materials?k=${key}`}>{label}</Link>)}

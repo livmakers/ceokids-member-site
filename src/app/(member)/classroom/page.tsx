@@ -30,7 +30,7 @@ function LessonForm({ courses, l }: { courses: any[]; l?: any }) {
 export default async function ClassroomPage({ searchParams }: { searchParams: Promise<{ msg?: string; err?: string }> }) {
   const sp = await searchParams;
   const { supabase, profile, classroom } = await requireUser();
-  if (!classroom) return (<><PageHead eyebrow="Classroom" title="自教室の情報" /><div className="notice warn">このアカウントには教室が紐づいていません。{profile.role === 'admin' ? '本部アカウントは「教室・アカウント」から各教室を管理できます。' : '本部にお問い合わせください。'}</div></>);
+  if (!classroom) return (<><PageHead eyebrow="教室運営" title="自教室の情報" /><div className="notice warn">このアカウントには教室が紐づいていません。{profile.role === 'admin' ? '本部アカウントは「教室・アカウント」から各教室を管理できます。' : '本部にお問い合わせください。'}</div></>);
   const [{ data: cc }, { data: lessons }, { data: courses }] = await Promise.all([
     supabase.from('classroom_courses').select('status,started_on,course:courses(id,name,target,url)').eq('classroom_id', classroom.id),
     supabase.from('lessons').select('*,course:courses(name)').eq('classroom_id', classroom.id).order('created_at'),
@@ -38,7 +38,7 @@ export default async function ClassroomPage({ searchParams }: { searchParams: Pr
   ]);
   return (
     <>
-      <PageHead eyebrow="Classroom" title={classroom.name} lead={`${classroom.prefecture ?? ''} ${classroom.address ?? ''}`}>
+      <PageHead eyebrow="教室運営" title={classroom.name} lead={`${classroom.prefecture ?? ''} ${classroom.address ?? ''}`}>
         <p><FormatTag f={classroom.format} /></p>
       </PageHead>
       <Flash msg={sp.msg} err={sp.err} />

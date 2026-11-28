@@ -34,7 +34,7 @@ export default async function StagesPage() {
   return (
     <>
       {events.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(events) }} />}
-      <PageHead eyebrow="Stages" title="子どもの発表の場" lead="ビジネスコンテストや発表会など、子どもたちが挑戦できる場の情報です。生徒・保護者への案内にご活用ください。" />
+      <PageHead eyebrow="学ぶ・伝える" title="子どもの発表の場" lead="ビジネスコンテストや発表会など、子どもたちが挑戦できる場の情報です。生徒・保護者への案内にご活用ください。" />
       <h2 className="reveal">これからの予定</h2>
       {upcoming.length ? upcoming.map((s) => <Stage key={s.id} s={s} />) : <Empty>現在、掲載中の予定はありません。本部が随時追加します。</Empty>}
       {past.length > 0 && (<><h2 className="reveal">これまでの開催</h2>{past.map((s) => <Stage key={s.id} s={s} />)}</>)}

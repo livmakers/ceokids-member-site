@@ -64,8 +64,8 @@ export default function Sidebar({ isAdmin, name, classroom }: { isAdmin: boolean
           ))}
         </nav>
         <div className="me">
-          {classroom && <div>{classroom}</div>}
-          <div>{name}{isAdmin ? '（本部）' : ''}</div>
+          <b>{name}</b>
+          <div>{classroom ?? (isAdmin ? '本部' : '')}{isAdmin && classroom ? '（本部権限）' : ''}</div>
           <form action="/auth/signout" method="post"><button type="submit">ログアウト</button></form>
         </div>
       </aside>

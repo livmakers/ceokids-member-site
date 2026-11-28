@@ -19,7 +19,7 @@ export default async function Home() {
   const needLine = !profile.line_user_id;
   return (
     <>
-      <PageHead eyebrow="Home" title={classroom ? `${classroom.name}` : profile.role === 'admin' ? '本部' : 'ようこそ'} lead={`${profile.display_name ?? ''} さん、おつかれさまです。本日は ${fmtDate(today)} です。`} />
+      <PageHead eyebrow="ホーム" title={classroom ? `${classroom.name}` : profile.role === 'admin' ? '本部' : 'ようこそ'} lead={`${profile.display_name ?? ''} さん、おつかれさまです。本日は ${fmtDate(today)} です。`} />
       {needLine && profile.role !== 'admin' && (
         <div className="notice warn reveal">LINEでも本部からの連絡を受け取れます。<Link href="/account">アカウント設定</Link>からLINE連携を行ってください。</div>
       )}

@@ -11,7 +11,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const addUrl = process.env.NEXT_PUBLIC_LINE_ADD_URL;
   return (
     <>
-      <PageHead eyebrow="Account" title="アカウント設定" lead={user.email ?? ''} />
+      <PageHead eyebrow="つながる" title="アカウント設定" lead={user.email ?? ''} />
       <Flash msg={sp.msg} err={sp.err} />
       {sp.reset && <div className="notice warn">新しいパスワードを下の欄で設定してください。</div>}
       <div className="split">

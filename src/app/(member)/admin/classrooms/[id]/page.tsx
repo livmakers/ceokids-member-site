@@ -23,7 +23,7 @@ export default async function AdminClassroom({ params, searchParams }: { params:
   return (
     <>
       <p className="muted"><Link href="/admin/classrooms">← 教室一覧</Link></p>
-      <PageHead eyebrow="Admin / Classroom" title={c.name} lead={`${c.prefecture ?? ''} ${c.address ?? ''}`} />
+      <PageHead eyebrow="本部管理" title={c.name} lead={`${c.prefecture ?? ''} ${c.address ?? ''}`} />
       <Flash msg={sp.msg} err={sp.err} />
 
       <section className="sheet reveal">

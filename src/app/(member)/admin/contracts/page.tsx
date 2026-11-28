@@ -18,7 +18,7 @@ export default async function ContractsPage({ searchParams }: { searchParams: Pr
   const soon = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
   return (
     <>
-      <PageHead eyebrow="Admin / Contracts" title="契約書の保管" lead="本部アカウントだけが閲覧できます（加盟教室は自教室の契約書も見られません）。" />
+      <PageHead eyebrow="本部管理" title="契約書の保管" lead="本部アカウントだけが閲覧できます（加盟教室は自教室の契約書も見られません）。" />
       <Flash msg={sp.msg} err={sp.err} />
       <form className="actions reveal" style={{ marginBottom: 16 }}>
         <select name="classroom" defaultValue={sp.classroom ?? ''} style={{ maxWidth: 360 }}><option value="">すべての教室</option>{(rooms ?? []).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>

@@ -33,7 +33,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const { supabase, profile, classroom } = await requireUser();
   const today = todayJST(); const max = plus3MonthsJST();
-  if (!classroom) return (<><PageHead eyebrow="Schedule" title="開催日程" /><div className="notice warn">教室が紐づいていないため入力できません。本部は「全教室の日程」で一覧を確認できます。</div></>);
+  if (!classroom) return (<><PageHead eyebrow="教室運営" title="開催日程" /><div className="notice warn">教室が紐づいていないため入力できません。本部は「全教室の日程」で一覧を確認できます。</div></>);
   const [{ data: items }, { data: lessons }] = await Promise.all([
     supabase.from('schedules').select('*').eq('classroom_id', classroom.id).gte('date', today).lte('date', max).order('date').order('start_time'),
     supabase.from('lessons').select('id,title,format').eq('classroom_id', classroom.id).order('created_at'),
@@ -43,7 +43,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
   for (let i = 0; i < 4; i++) { const d = new Date(Date.UTC(ty, tm - 1 + i, 1)); const s = d.toISOString().slice(0, 7); if (s <= max.slice(0, 7)) months.push(s); }
   return (
     <>
-      <PageHead eyebrow="Schedule" title="開催日程（今後3ヶ月）" lead={`${fmtDate(today)} 〜 ${fmtDate(max)} の開催予定を入力します。本部・他教室も閲覧できます。`} />
+      <PageHead eyebrow="教室運営" title="開催日程（今後3ヶ月）" lead={`${fmtDate(today)} 〜 ${fmtDate(max)} の開催予定を入力します。本部・他教室も閲覧できます。`} />
       <Flash msg={sp.msg} err={sp.err} />
       <section className="sheet reveal">
         <h2>日程を追加</h2>
