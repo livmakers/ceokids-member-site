@@ -1,5 +1,5 @@
 // 演出：効果音（Web Audioで生成・初期OFF）、紙吹雪、トースト、モーダル、安全チェックの案内
-import { S, T, save, adult, medalOf } from './store.js';
+import { S, T, save, adult, medalOf, isStudy } from './store.js';
 import { mascot } from './art.js';
 import { detect } from './safety.js';
 import { reduced, esc } from './util.js';
@@ -81,6 +81,8 @@ export async function guard(texts, where) {
 
 // バッジ・合格のお祝い
 export async function celebrate(got, D) {
+  // 学習コース（小4以上）は演出なし：合格の通知だけ
+  if (isStudy()) { got.filter((g) => g.kind === 'kyu').forEach((g) => toast(`検定合格：${T(medalOf(g.tier).name)} ${g.kyu}級`, 3200)); return; }
   for (const g of got) {
     confetti(); sound('badge');
     const title = g.kind === 'badge' ? T(g.b.name) : `CEOキッズ${(S.settings.mode === 'std' || adult()) ? '検定' : 'けんてい'} ${medalOf(g.tier)?.name ? T(medalOf(g.tier).name) : ''}${g.kyu}${(S.settings.mode === 'std' || adult()) ? '級' : 'きゅう'}`;

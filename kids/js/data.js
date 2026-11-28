@@ -1,6 +1,6 @@
 // data/*.json を読み込む（コンテンツはデータ化しているので、JSONを足すだけで増やせます）
 export const D = {};
-const FILES = ['copy', 'places', 'steps', 'kentei', 'missions', 'badges', 'shop', 'content', 'sample', 'photos'];
+const FILES = ['copy', 'places', 'steps', 'kentei', 'missions', 'badges', 'shop', 'content', 'sample', 'photos', 'study'];
 
 export async function loadData() {
   await Promise.all(FILES.map(async (f) => {

@@ -1,6 +1,6 @@
 // 先生画面（子ども対応）：担当の子ども一覧／ふりかえり・アイデアへのコメント返信（テンプレ付き）／ステップ達成の承認／メッセージ返信
 import { D } from '../data.js';
-import { S, save, kidName, ideaStage, TIERS } from '../store.js';
+import { S, save, kidName, ideaStage, TIERS, unitById, units, unitPassed } from '../store.js';
 import { detect } from '../safety.js';
 import { boot, head, esc, P, fmtFull, flagHtml } from './common.js';
 
@@ -11,7 +11,28 @@ function wireTpl(el) {
 const replyBox = (id) => `<div class="reply" style="margin-top:8px">${tplButtons()}<textarea rows="2" data-for="${id}" placeholder="コメントを書く（子どもにやさしい言葉で）"></textarea><p style="margin:6px 0 0"><button class="btn small send" data-for="${id}">送る</button></p></div>`;
 const STAGE = ['たね', '芽', 'つぼみ', '花'];
 
+const ST = { submitted: ['確認待ち', 'warn'], checked: ['確認済み', 'online'], returned: ['再提出を依頼', 'offline'] };
 const views = {
+  tasks(el, rerender) {
+    const list = [...(S.study?.tasks || [])].sort((a, b) => (a.status === 'submitted' ? -1 : 0) - (b.status === 'submitted' ? -1 : 0) || b.t - a.t);
+    const me = S.settings.tier !== 'kids' ? units() : [];
+    el.innerHTML = `${head('先生（子ども対応）', '実践課題の添削（小4以上）', '学習コースの単元ごとの実践課題です。コメントを返すと、本人の画面に「講師から」として届きます。')}
+    ${me.length ? `<section class="sheet"><h2>${esc(kidName('me'))} さんの習熟度（${esc(TIERS[S.settings.tier])}）</h2><p>${me.filter((u) => unitPassed(u.id)).length} / ${me.length} 単元合格</p>
+      <div class="table-wrap"><table class="data"><thead><tr><th>級</th><th>単元</th><th>確認テスト最高点</th><th>受験回数</th></tr></thead><tbody>${me.map((u) => { const t = S.study.tests[u.id]; return `<tr><td>${u.kyu}級</td><td>${esc(u.title)}</td><td>${t ? Math.round(t.best * 100) + '%' : '—'}</td><td>${t ? t.tries : '—'}</td></tr>`; }).join('')}</tbody></table></div></section>` : ''}
+    ${list.map((k) => { const u = unitById(k.unit); return `<section class="sheet"><h3 style="margin-top:0"><span class="tag ${ST[k.status]?.[1] || ''}">${ST[k.status]?.[0] || ''}</span> ${esc(kidName(k.kid))} ／ ${u ? `${u.kyu}級 ${esc(u.title)}` : ''} <span class="muted">${fmtFull(k.t)}</span></h3>
+      ${u ? `<p class="muted">課題：${esc(u.task.prompt)}</p>` : ''}<p style="white-space:pre-wrap">${flagHtml(k.text)}</p>
+      ${(k.fb || []).map((f) => `<p class="notice" style="margin:4px 0">講師：${esc(f.text)}</p>`).join('')}
+      <div class="reply" style="margin-top:8px"><textarea rows="3" data-for="${k.id}" placeholder="添削コメント（良い点 → 改善点 → 次の一歩 の順がおすすめ）"></textarea>
+      <p style="margin:6px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn accent small ok" data-id="${k.id}">コメントして確認済みにする</button><button class="btn ghost small re" data-id="${k.id}">再提出を依頼する</button></p></div></section>`; }).join('') || '<div class="notice">提出された課題はありません。</div>'}`;
+    const done = (id, status) => {
+      const k = S.study.tasks.find((x) => x.id === id); const v = el.querySelector(`textarea[data-for="${id}"]`).value.trim();
+      if (!v && status === 'returned') { const ta = el.querySelector(`textarea[data-for="${id}"]`); ta.placeholder = '再提出を依頼する理由を書いてください'; ta.focus(); return; }
+      if (v) { (k.fb ||= []).push({ from: 'teacher', text: v, t: Date.now() }); if (k.kid === 'me') S.unreadComments = (S.unreadComments || 0) + 1; }
+      k.status = status; save(); rerender();
+    };
+    el.querySelectorAll('.ok').forEach((b) => b.onclick = () => done(b.dataset.id, 'checked'));
+    el.querySelectorAll('.re').forEach((b) => b.onclick = () => done(b.dataset.id, 'returned'));
+  },
   kids(el) {
     el.innerHTML = `${head('先生（子ども対応）', '担当の子ども', `${esc(S.classroom)} ／ ${esc(S.teacher)}。表示名はニックネームのみです。`)}
     <section class="sheet"><div class="table-wrap"><table class="data"><thead><tr><th>ニックネーム</th><th>パート</th><th>ふりかえり</th><th>アイデア</th><th>未返信の連絡</th><th>承認待ち</th></tr></thead><tbody>
@@ -62,13 +83,13 @@ const views = {
     el.querySelectorAll('.send').forEach((b) => b.onclick = () => {
       const kid = b.dataset.for.slice(2); const v = el.querySelector(`textarea[data-for="${b.dataset.for}"]`).value.trim(); if (!v) return;
       if (!detect(v).ok && !confirm('個人情報やNGワードの可能性がある言葉が含まれています。このまま送りますか？')) return;
-      S.messages.push({ id: 'ms' + Date.now(), kid, from: 'teacher', t: Date.now(), text: v, read: false }); save(); rerender();
+      S.messages.push({ id: 'ms' + Date.now(), kid, tier: kid === 'me' ? S.settings.tier : undefined, from: 'teacher', t: Date.now(), text: v, read: false }); save(); rerender();
     });
   },
 };
 
 boot({
   id: 'teacher', label: '先生（子ども対応）', who: () => S.teacher,
-  nav: [{ label: '子ども対応', items: [['kids', '担当の子ども'], ['comments', 'コメント返信'], ['steps', 'ステップ達成の承認'], ['messages', 'せんせいポスト']] }],
+  nav: [{ label: '子ども対応', items: [['kids', '担当の子ども'], ['tasks', '実践課題の添削（小4以上）'], ['comments', 'コメント返信'], ['steps', 'ステップ達成の承認（年長〜小3）'], ['messages', 'せんせいポスト']] }],
   views,
 });

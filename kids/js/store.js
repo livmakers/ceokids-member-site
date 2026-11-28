@@ -52,7 +52,7 @@ export function load() {
   try { const raw = localStorage.getItem(KEY); S = raw ? JSON.parse(raw) : null; } catch { S = null; }
   if (!S || S.v !== 1) { S = seed(); checkProgress(); save(); }
   if (!S.settings.tier) S.settings.tier = 'kids';
-  migrateKentei(); yearTick();
+  migrateKentei(); ensureStudy(); yearTick();
   syncTier();
   return S;
 }
@@ -68,6 +68,9 @@ export const TIER_ORDER = ['kids', 'junior', 'senior', 'pro'];
 export const tier = () => S?.settings.tier || 'kids';
 // 高校生以上（見た目・言葉づかいが大人向け）
 export const adult = () => tier() === 'senior' || tier() === 'pro';
+// 小4以上は「学習コース」（島・コイン・ゲームは年長〜小3だけ）
+export const isStudy = () => tier() !== 'kids';
+export const COURSE = { kids: 'しまコース', junior: 'スタンダード学習コース', senior: 'ビジネス基礎コース', pro: '実務コース' };
 // 文言のキー：e＝やさしい版、s＝ふつう版、a＝高校生以上の版（無ければ s → e の順に使う）
 const textKey = () => tier() === 'pro' ? 'p' : tier() === 'senior' ? 'a' : (S?.settings.mode === 'std' ? 's' : 'e');
 export function pick(x) {
@@ -93,14 +96,14 @@ export const YEAR_BONUS = 300;
 export function yearTick() {
   if (!S.joined) return null; const y = acadYear();
   if (!S.lastYear || S.lastYear >= y) { S.lastYear = S.lastYear || y; return null; }
-  S.lastYear = y; const n = yearsIn(); addCoins(YEAR_BONUS * Math.min(n, 5), `けいぞく ボーナス（${n}ねんめ）`);
+  S.lastYear = y; const n = yearsIn(); if (tier() === 'kids') addCoins(YEAR_BONUS * Math.min(n, 5), `けいぞく ボーナス（${n}ねんめ）`);
   return n;
 }
 export function syncTier() { const i = gradeIdx(); if (i != null && tierOfGrade(i) !== S.settings.tier) setTier(tierOfGrade(i)); }
 export function setTier(t) {
   const prev = S.settings.tier; S.settings.tier = t; S.settings.mode = t === 'kids' ? 'easy' : 'std'; S.settings.furi = t === 'kids';
   if (prev && prev !== t) { (S.tierLog ||= []).push({ from: prev, to: t, t: Date.now() }); }
-  save();
+  ensureStudy(); save();
 }
 // 文言：パートと表示切替に合わせて選ぶ。{漢字|かんじ} はふりがなに。
 export const T = (x) => rb(pick(x));
@@ -127,7 +130,7 @@ export function visit() {
   v.welcomeBack = gap > 1;
   v.streak = gap === 1 ? v.streak + 1 : 1;
   v.total += 1; v.last = today;
-  addCoins(10, 'きょうの らいとう');
+  if (tier() === 'kids') addCoins(10, 'きょうの らいとう'); // コインは年長〜小3だけ
   return { first: true, welcomeBack: v.welcomeBack };
 }
 
@@ -166,20 +169,43 @@ export const badgeN = (b) => S.admin.badgeN[b.id] ?? b.rule.n;
 // 新しくもらえるバッジ・合格した級を調べる
 export function checkProgress() {
   const m = metrics(); const got = [];
-  for (const b of D.badges.badges) {
+  // バッジ（ごほうび）は年長〜小3だけ
+  if (!isStudy()) for (const b of D.badges.badges) {
     if (!S.badges[b.id] && (m[b.rule.key] || 0) >= badgeN(b)) { S.badges[b.id] = Date.now(); got.push({ kind: 'badge', b }); }
   }
   const P = passed();
   for (const lv of [...kenteiLevels()].sort((a, b) => b.kyu - a.kyu)) {
     if (P[lv.kyu]) continue;
-    const ok = Object.entries(lv.req).every(([k, n]) => (m[k] || 0) >= n);
+    const ok = lv.unit ? unitPassed(lv.unit) : Object.entries(lv.req).every(([k, n]) => (m[k] || 0) >= n);
     if (!ok) break; // 上の級は順番に
     P[lv.kyu] = Date.now(); got.push({ kind: 'kyu', kyu: lv.kyu, tier: tier() });
   }
   if (got.length) save();
   return got;
 }
-export const kenteiLevels = () => D.kentei.byTier?.[tier()] || D.kentei.levels;
+// 学習コースは「単元の確認テストで80%以上」＝その級に合格
+export const units = (t = tier()) => D.study?.[t] || [];
+export const unitById = (id) => ['junior', 'senior', 'pro'].flatMap((t) => units(t)).find((u) => u.id === id);
+export const testOf = (id) => S.study.tests[id];
+export const unitPassed = (id) => (S.study.tests[id]?.best || 0) >= (D.study?.passRate ?? 0.8);
+export const kenteiLevels = () => isStudy() && units().length
+  ? units().map((u) => ({ kyu: u.kyu, unit: u.id, req: {}, topic: { e: u.title, s: u.title, a: u.title } }))
+  : D.kentei.levels;
+export function ensureStudy() {
+  S.study ||= { tests: {}, tasks: [], seeded: {} };
+  // プレビュー用：はじめて学習コースを開いたとき、講師の添削の見本を1件入れる
+  const t = tier(); if (t === 'kids' || S.study.seeded[t] || !units(t).length) return;
+  S.study.seeded[t] = true; const u = units(t)[0];
+  const sample = { junior: ['駅前のパン屋さん。入ってくる：パン・飲み物・サンドイッチの売上。出ていく：小麦粉などの材料、店員さんの給料、お店の家賃。', 'よく観察できています。次は「どれが一番大きいか」を予想してみましょう。家賃と人件費の大きさに気づくと、お店の見え方が変わりますよ。'],
+    senior: ['コンビニ：顧客＝近隣住民と通勤客、価値＝24時間すぐ買える便利さ、収益＝商品販売と各種手数料、最大のコスト＝人件費と商品原価。', '4要素の整理は的確です。「価値」はさらに具体化できます。たとえば「価格が高くても買う理由」を1つ挙げると、差別化の議論につながります。'],
+    pro: ['A社の決算短信：売上1,200億円、営業利益84億円、営業CF52億円、現預金310億円。利益と営業CFの差は、売掛金の増加（約25億円）と在庫の増加が主因と考えます。', '差異の要因分解ができています。次は売掛金の回転日数を前期と比べてください。回収条件の変化か、売上構成の変化かで、打ち手が変わります。'] }[t];
+  const hello = { junior: '新しいコースへようこそ。わからないことがあれば、ここからいつでも質問してください。単元の実践課題には、毎回コメントを返します。',
+    senior: 'ビジネス基礎コースへようこそ。確認テストで理解度を確かめ、実践課題で考えを深めていきましょう。質問はいつでも受け付けています。',
+    pro: '実務コースへようこそ。各単元の実践課題は、ご自身の業務に置き換えて取り組むと効果的です。添削は通常3日以内にお返しします。' }[t];
+  S.messages.push({ id: 'ms' + Date.now() + t, kid: 'me', tier: t, from: 'teacher', t: Date.now() - 864e5, text: hello, read: false });
+  S.study.tasks.push({ id: 'tk' + Date.now(), kid: 'me', tier: t, unit: u.id, text: sample[0], t: Date.now() - 3 * 864e5, status: 'checked', sample: true,
+    fb: [{ from: 'teacher', text: sample[1], t: Date.now() - 2 * 864e5 }] });
+}
 // 合格記録はパートごと（kids＝ブロンズ／junior＝シルバー／senior＝ゴールド／pro＝プラチナ）。上のパートに進んでも消えずに積み上がる。
 export const passed = (t = tier()) => (S.kenteiPassed[t] ||= {});
 function migrateKentei() {
