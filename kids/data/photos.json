@@ -1,0 +1,13 @@
+{
+  "_note": "背景の透かし写真。kids/assets/photos/ に同じ名前のファイルを置くと、自動で淡いぼかし写真として表示されます。ファイルが無い場合はグラデーション＋SVG柄になります。人物の顔が写った写真は使わないでください。",
+  "default": "shotengai.jpg",
+  "byPlace": {
+    "home": "shotengai.jpg",
+    "company": "market.jpg",
+    "field": "craft.jpg",
+    "forest": "market.jpg",
+    "stage": "presentation.jpg",
+    "future": "worldcity.jpg",
+    "museum": "worldcity.jpg"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "_note": "バッジと付与ルール。rule.key の数が rule.n 以上になるともらえる。n は本部画面から変更できます。key: missions/reflections/ideas/flowers/stars/steps_done/visits/company_days/failures/letters/messages/script/zukan_seen",
+  "badges": [
+    { "id": "b01", "icon": "seed", "color": "mint", "name": { "e": "はじめの いっぽ", "s": "はじめの{一歩|いっぽ}" }, "rule": { "key": "visits", "n": 1 } },
+    { "id": "b02", "icon": "star", "color": "egg", "name": { "e": "チャレンジャー", "s": "チャレンジャー" }, "rule": { "key": "missions", "n": 3 } },
+    { "id": "b03", "icon": "forest", "color": "mint", "name": { "e": "もりの たんけんか", "s": "{森|もり}の{探検家|たんけんか}" }, "rule": { "key": "missions", "n": 10 } },
+    { "id": "b04", "icon": "spring", "color": "sky", "name": { "e": "ふりかえり名人", "s": "ふりかえり{名人|めいじん}" }, "rule": { "key": "reflections", "n": 3 } },
+    { "id": "b05", "icon": "field", "color": "egg", "name": { "e": "アイデアの たね", "s": "アイデアのたね" }, "rule": { "key": "ideas", "n": 1 } },
+    { "id": "b06", "icon": "flower", "color": "peach", "name": { "e": "はなさか しゃちょう", "s": "{花|はな}さか{社長|しゃちょう}" }, "rule": { "key": "flowers", "n": 1 } },
+    { "id": "b07", "icon": "mountain", "color": "mint", "name": { "e": "やまみちの たびびと", "s": "{山道|やまみち}の{旅人|たびびと}" }, "rule": { "key": "stars", "n": 6 } },
+    { "id": "b08", "icon": "shop", "color": "peach", "name": { "e": "はじめての おみせ", "s": "はじめてのお{店|みせ}" }, "rule": { "key": "company_days", "n": 1 } },
+    { "id": "b09", "icon": "coin", "color": "egg", "name": { "e": "おみせの 1しゅうかん", "s": "お{店|みせ}の1{週間|しゅうかん}" }, "rule": { "key": "company_days", "n": 7 } },
+    { "id": "b10", "icon": "book", "color": "peach", "name": { "e": "しっぱいは たからもの", "s": "{失敗|しっぱい}は{宝物|たからもの}" }, "rule": { "key": "failures", "n": 1 } },
+    { "id": "b11", "icon": "lighthouse", "color": "sky", "name": { "e": "みらいの せっけいし", "s": "{未来|みらい}の{設計士|せっけいし}" }, "rule": { "key": "future", "n": 1 } },
+    { "id": "b12", "icon": "stage", "color": "egg", "name": { "e": "はっぴょうの じゅんび", "s": "{発表|はっぴょう}の{準備|じゅんび}" }, "rule": { "key": "script", "n": 1 } },
+    { "id": "b13", "icon": "post", "color": "peach", "name": { "e": "せんせいと おはなし", "s": "{先生|せんせい}とおはなし" }, "rule": { "key": "messages", "n": 1 } },
+    { "id": "b14", "icon": "museum", "color": "sky", "name": { "e": "ものがたりの よみて", "s": "{物語|ものがたり}の{読|よ}み{手|て}" }, "rule": { "key": "stories_read", "n": 3 } }
+  ]
+}

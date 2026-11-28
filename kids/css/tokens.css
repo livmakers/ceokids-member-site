@@ -1,0 +1,19 @@
+/* CEOキッズ 子ども会員サイト：デザイントークン（色・文字・角丸・影）
+   色を変えるときはここだけ直せば、全画面に反映されます。 */
+:root{
+  --cream:#fff8ec; --cream-2:#fdf0d8;
+  --mint:#d9f3e6; --mint-2:#b8e8cf; --mint-ink:#17694c;
+  --peach:#ffe1e6; --peach-2:#ffc7d1; --peach-ink:#a3304a;
+  --sky:#dcefff; --sky-2:#bcdcfb; --sky-ink:#1d5c9a;
+  --egg:#fff1b8; --egg-2:#ffe27a; --egg-ink:#7a5a00;
+  --orange:#f28520; --orange-2:#ffb366; --orange-ink:#9e4c05;
+  --ink:#3a2c25; --ink-2:#5f4d43; --ink-3:#7d6a5f;
+  --line:#ecdcc6; --surface:#ffffff; --shadow:0 6px 0 rgba(122,84,40,.10),0 10px 24px rgba(122,84,40,.10);
+  --shadow-s:0 3px 0 rgba(122,84,40,.10),0 4px 10px rgba(122,84,40,.08);
+  --r:22px; --r-s:14px;
+  --font:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+  --hand:"Yusei Magic","Zen Maru Gothic",sans-serif;
+  --fs:16px; --tap:48px;
+}
+/* やさしい表示：文字を大きく */
+body.mode-easy{ --fs:18.5px; --tap:54px; }
