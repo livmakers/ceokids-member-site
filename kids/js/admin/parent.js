@@ -3,6 +3,19 @@ import { D } from '../data.js';
 import { S, save, mine, totalStars, isStudy, units, unitPassed, COURSE, TIERS, currentKyu, medalOf } from '../store.js';
 import { boot, head, esc, P, fmtFull, statusTag, typeLabel } from './common.js';
 import { kgiTable, kgiForm, wireKgi } from './kgi.js';
+import { OTHER_COURSES } from '../catalog.js';
+import { members, current, courseInfo, progressOf } from '../members.js';
+
+// 保護者向け講座（公式サイト https://ceokidsacademy.com/mama_academy/ ・コース一覧 2026年11月29日時点の内容を要約）
+const MAMA = {
+  lead: '家庭を「チーム（会社）」、ママをそのCEOと考え、家族運営・子育て・お金のことを経営者思考で整える、子育て中のママ・これからママになる方のための講座です。',
+  learn: ['子どもの個性や強みを見つける方法', '時代に合った教育の選び方', '家族の巻き込み方・時間の使い方', 'お金の基本と教育投資の考え方'],
+  steps: [['自分と家族を見つめ直す事前ワーク', '受講前のワークで、ママ自身と家族一人ひとりを見つめ直します。'], ['セッション＆グループワーク', '一緒に学ぶ仲間と、子育てをアップデートします（全6回）。'], ['コーチングメールで実践', '受講中に届くメールで、自分の深掘り、家族の性格に合った声かけ、食卓での話題などを実践します。']],
+  merits: ['時代の読み方がわかる', '今すぐ行動したくなる（しなくてよいことがわかり、自分の時間が増える）', '効率のよい時間の使い方がわかる', '家族の巻き込み方がわかる（家族をチームとして運営する）', '家族で幸せになる考え方がわかる', '時代に合わせた教育の選び方がわかる'],
+  form: '教室によって、ZOOMのライブ講座か対面講座で開催（ZOOMの場合は、静かな場所・マイク付きイヤホン・事前ワークの準備）。',
+  after: '受講後は講師養成講座に進み、ママアカデミーを教える側として活動する道もあります。',
+};
+
 
 const monthStart = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); };
 
@@ -40,6 +53,22 @@ const views = {
     el.innerHTML = `${head('保護者の画面', '先生とのやり取り（閲覧のみ）', `お子さまと担当の ${esc(S.teacher)} のやり取りです。子ども同士のやり取りの機能はありません。`)}
     <section class="sheet"><ul class="rows">${ms.map((m) => `<li><span class="when">${fmtFull(m.t)}</span><span class="title">${m.from === 'teacher' ? `<span class="tag online">先生</span>` : `<span class="tag offline">${esc(S.profile.nickname)}</span>`}${esc(m.text)}</span><span></span></li>`).join('')}</ul></section>`;
   },
+  academy(el) {
+    const mama = OTHER_COURSES.find((c) => c.name === 'CEOママアカデミー'), papa = OTHER_COURSES.find((c) => c.name === 'CEOパパアカデミー');
+    const me = current() || members()?.list[0]; const info = me && courseInfo(me.course); const pr = me && progressOf(me);
+    el.innerHTML = `${head('保護者の画面', '保護者向け講座（ママ・パパアカデミー）', 'お子さまがCEOキッズで学ぶ「経営者思考」を、家庭でも同じ言葉で支えるための保護者向け講座です。')}
+    ${me ? `<section class="sheet"><h2>お子さまの受講コース</h2><p style="margin:0"><b>${esc(me.course)}</b>（${esc(me.room || '')}）${info ? `　対象：${esc(info.target)}` : ''}</p>${pr?.total ? `<p class="muted" style="margin:6px 0 0">受講済み ${pr.done} / ${pr.total}${pr.unit}（残り${pr.left}${pr.unit}）</p>` : ''}${info ? `<p style="margin:6px 0 0"><a href="${esc(info.url)}" target="_blank" rel="noreferrer">コースの内容を公式サイトで見る</a></p>` : ''}</section>` : ''}
+    <section class="sheet"><h2>CEOママアカデミー　家庭をチームに変えて、子育てをラクにする</h2>
+      <p>${esc(MAMA.lead)}</p>
+      <p><span class="tag both">${esc(mama.detail)}</span> <span class="tag muted">対象：${esc(mama.target)}</span> <span class="tag muted">受講料：各教室にお問い合わせください</span></p>
+      <div class="split"><div><h3>学べること</h3><ul>${MAMA.learn.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+        <h3>学び方（3ステップ）</h3><ol>${MAMA.steps.map(([t, b]) => `<li><b>${esc(t)}</b><br><span class="muted">${esc(b)}</span></li>`).join('')}</ol></div>
+        <div><h3>受講で得られること</h3><ul>${MAMA.merits.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+      <p class="muted">${esc(MAMA.form)}${esc(MAMA.after)}</p>
+      <p style="margin:0"><a class="btn small" href="${esc(mama.url)}" target="_blank" rel="noreferrer">公式サイトで詳しく見る</a> <a class="btn ghost small" href="https://sys.ceokidsacademy.com/schoolopenarea" target="_blank" rel="noreferrer">開講している教室を探す</a></p></section>
+    <section class="sheet"><h2>CEOパパアカデミー</h2><p>${esc(papa.about)}</p><p><span class="tag both">${esc(papa.detail)}</span> <span class="tag muted">対象：${esc(papa.target)}</span></p><p style="margin:0"><a href="${esc(papa.url)}" target="_blank" rel="noreferrer">公式サイトで詳しく見る</a></p></section>
+    <p class="muted">講座の内容は公式サイト（2026年11月29日時点）の要約です。日程・受講料は各教室にお問い合わせください。</p>`;
+  },
   tips(el) {
     el.innerHTML = `${head('保護者の画面', '家庭での声かけヒント', '基本は「ジャッジしない、聴く」。短い声かけの例です。')}
     <div class="cards">${D.content.parentTips.map((t) => `<div class="card"><div class="body"><h2>${esc(t.title)}</h2><p>${esc(t.body)}</p></div></div>`).join('')}</div>`;
@@ -48,6 +77,6 @@ const views = {
 
 boot({
   id: 'parent', label: '保護者ページ', who: () => `${S.profile.nickname} さんの保護者`,
-  nav: [{ label: '保護者', items: [['report', '今月の成長レポート'], ['kgi', '成長指標（12能力）'], ['approve', '作品の公開の確認'], ['messages', '先生とのやり取り'], ['tips', '声かけヒント']] }],
+  nav: [{ label: '保護者', items: [['report', '今月の成長レポート'], ['kgi', '成長指標（12能力）'], ['approve', '作品の公開の確認'], ['messages', '先生とのやり取り'], ['tips', '声かけヒント'], ['academy', '保護者向け講座（ママ・パパ）']] }],
   views,
 });
