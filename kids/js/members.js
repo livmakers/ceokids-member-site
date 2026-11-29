@@ -3,6 +3,7 @@
 // パスワードはハッシュ化して保存するが、本番ではサーバー側の認証（main ブランチの Supabase 等）に置きかえる前提。
 export const MKEY = 'ceokids.members.v1';
 const SKEY = 'ceokids.session.v1';
+import { CATALOG, CATALOG_ROOMS } from './catalog.js';
 
 // 学年（年長〜大学生・社会人）。登録した年度から、毎年4月1日に1つ上がる。
 export const GRADES = ['年長', '小1', '小2', '小3', '小4', '小5', '小6', '中1', '中2', '中3', '高1', '高2', '高3', '大学生・社会人'];
@@ -13,19 +14,20 @@ export const nextPromotion = (d = new Date()) => `${acadYear(d) + 1}年4月1日`
 
 // 確認用の見本会員（各パート1人）。初期パスワードはすべて 1234。
 const DEMO = [
-  ['CK-00001', 'さくら', 2, '女', '通学コース'],
-  ['CK-00002', 'はると', 5, '男', '通学コース'],
-  ['CK-00003', 'ゆい', 8, '女', 'オンラインコース'],
-  ['CK-00004', 'そうた', 11, '男', '通学コース'],
-  ['CK-00005', 'みらい', 13, '女', 'オンラインコース'],
+  ['CK-00001', 'さくら', 2, '女', 'CEO子ども起業家ベーシックコース', '銀座教室'],
+  ['CK-00002', 'はると', 5, '男', 'CEO子ども起業家アドバンスコース', '銀座教室'],
+  ['CK-00003', 'ゆい', 8, '女', 'CEO子ども投資家コース', 'オンライン名古屋教室'],
+  ['CK-00004', 'そうた', 11, '男', 'CEO子ども起業家アドバンスコース', '銀座教室'],
+  ['CK-00005', 'みらい', 13, '女', '高校生&大学生のための起業講座', '銀座教室'],
 ];
 export const DEMO_PASSWORD = '1234';
-const DEFAULT_COURSES = ['通学コース', 'オンラインコース', '個別指導コース'];
-// コースごとの総回数（仮の値。本部の画面で変更できる）
-const DEFAULT_LESSONS = { '通学コース': 48, 'オンラインコース': 24, '個別指導コース': 36 };
+// 受講コース・総回数・教室ごとの対応コースは、公式のコース一覧（js/catalog.js）から。本部の画面で変更できる。
+const DATA_VER = 2;
 export const DEFAULT_ROOM = '銀座教室';
-// 教室ごとに対応できるコース（登録制。本部が登録する。見本の値）
-const DEFAULT_ROOMS = { '銀座教室': ['通学コース', 'オンラインコース', '個別指導コース'], '名古屋教室': ['通学コース', 'オンラインコース'] };
+export const courseInfo = (name) => CATALOG.find((c) => c.name === name) || null;
+// 学年がコースの対象か（台帳に無い、本部が追加したコースは全学年）
+export const gradeFits = (course, gi) => { const c = courseInfo(course); return !c || (gi >= c.gmin && gi <= c.gmax); };
+const freshCourses = () => ({ courses: CATALOG.map((c) => c.name), lessons: Object.fromEntries(CATALOG.map((c) => [c.name, c.total])), units: Object.fromEntries(CATALOG.map((c) => [c.name, c.unit])), rooms: JSON.parse(JSON.stringify(CATALOG_ROOMS)) });
 // 見本会員の、これまでの受講回数（確認用のサンプル）
 const DEMO_DONE = { 'CK-00001': 18, 'CK-00002': 31, 'CK-00003': 9, 'CK-00004': 40, 'CK-00005': 5 };
 
@@ -46,21 +48,32 @@ export function reloadMembers() { M = null; return members(); }
 // 初回：見本の会員を登録しておく
 export async function ensureMembers() {
   if (members()) return migrate();
-  M = { courses: [...DEFAULT_COURSES], list: [] };
-  for (const [no, name, idx, gender, course] of DEMO) {
+  M = { ...freshCourses(), ver: DATA_VER, list: [] };
+  for (const [no, name, idx, gender, course, room] of DEMO) {
     const id = 'm' + no.replace(/\D/g, '');
-    M.list.push({ id, no, name, gender, course, room: DEFAULT_ROOM, grade: { idx, year: acadYear() }, pw: await hash(id, DEMO_PASSWORD), initial: true, demo: true, created: Date.now() });
+    M.list.push({ id, no, name, gender, course, room, grade: { idx, year: acadYear() }, pw: await hash(id, DEMO_PASSWORD), initial: true, demo: true, created: Date.now() });
   }
   return migrate();
 }
 // 受講状況の項目を足す（以前のデータにも）
 function migrate() {
   let ch = false;
+  if ((M.ver || 1) < DATA_VER) { // 仮のコース（通学コース等）から、公式のコース一覧に置きかえる
+    Object.assign(M, freshCourses()); M.ver = DATA_VER; ch = true;
+    for (const m of M.list) {
+      const d = DEMO.find((x) => x[0] === m.no && m.demo);
+      if (d) { m.course = d[4]; m.room = d[5]; continue; }
+      if (!M.rooms[m.room]) m.room = DEFAULT_ROOM;
+      if (!M.courses.includes(m.course)) m.course = M.rooms[m.room].find((c) => gradeFits(c, gradeNow(m))) || M.rooms[m.room][0];
+    }
+    for (const a of M.attend || []) { const m = M.list.find((x) => x.id === a.mid); if (m) a.room = m.room; }
+  }
   if (!M.lessons) { M.lessons = {}; ch = true; }
-  for (const c of M.courses) if (!(c in M.lessons)) { M.lessons[c] = DEFAULT_LESSONS[c] || 24; ch = true; }
+  if (!M.units) { M.units = {}; ch = true; }
+  for (const c of M.courses) if (!(c in M.lessons)) { M.lessons[c] = courseInfo(c)?.total || 24; ch = true; }
   for (const m of M.list) if (!m.room) { m.room = DEFAULT_ROOM; ch = true; }
-  if (!M.rooms) { M.rooms = JSON.parse(JSON.stringify(DEFAULT_ROOMS)); ch = true; }
-  for (const m of M.list) if (!M.rooms[m.room]) { M.rooms[m.room] = [...M.courses]; ch = true; }
+  if (!M.rooms) { M.rooms = JSON.parse(JSON.stringify(CATALOG_ROOMS)); ch = true; }
+  for (const m of M.list) if (!M.rooms[m.room]) { M.rooms[m.room] = [m.course]; ch = true; }
   if (!M.attend) {
     M.attend = []; ch = true;
     const d = new Date(); d.setDate(d.getDate() - 7); const day = ymd(d);
@@ -75,12 +88,13 @@ export const ymd = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()
 export const roomNames = () => Object.keys(members()?.rooms || {});
 export const roomCourses = (room) => (members()?.rooms?.[room] || []).filter((c) => members().courses.includes(c));
 export const lessonTotal = (course) => members()?.lessons?.[course] || 0;
+export const unitOf = (course) => members()?.units?.[course] || '回';
 export const attendOf = (mid) => (members()?.attend || []).filter((a) => a.mid === mid);
 export const doneCount = (mid) => attendOf(mid).reduce((s, a) => s + a.n, 0);
 export const lastAttend = (mid) => attendOf(mid).map((a) => a.date).sort().pop() || '';
 export function progressOf(m) {
   const total = lessonTotal(m.course), done = doneCount(m.id);
-  return { total, done, left: Math.max(0, total - done), rate: total ? Math.min(1, done / total) : 0, last: lastAttend(m.id) };
+  return { total, done, left: Math.max(0, total - done), rate: total ? Math.min(1, done / total) : 0, last: lastAttend(m.id), unit: unitOf(m.course) };
 }
 export function addAttend(list) { // list: [{ mid, date, n, room, memo }]
   reloadMembers(); migrate();

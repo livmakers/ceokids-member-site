@@ -1,6 +1,6 @@
 // 受講状況：教室（先生の画面）が受講回数を入力し、本部が子どもごとに一元管理する。
 // 総回数はコースごとに本部が設定する（members.js の lessons）。
-import { members, roomNames, progressOf, addAttend, removeAttend, GRADES, gradeNow, ymd, DEFAULT_ROOM } from '../members.js';
+import { members, roomNames, unitOf, progressOf, addAttend, removeAttend, GRADES, gradeNow, ymd, DEFAULT_ROOM } from '../members.js';
 import { head, esc } from './common.js';
 
 export const roomsOf = () => roomNames();
@@ -23,13 +23,13 @@ export function attendInput(el, rerender) {
       <div class="field" style="margin:0;flex:1;min-width:200px"><label>メモ（任意）</label><input type="text" name="memo" maxlength="40" placeholder="例：第12回 価格の決め方"></div></div>
     <p style="margin:0 0 8px"><button type="button" class="btn ghost small all1">全員を1回にする</button> <button type="button" class="btn ghost small all0">全員を0回にする</button></p>
     <div class="table-wrap"><table class="data members"><thead><tr><th>名前</th><th>今回の回数</th><th>受講済み / 総回数</th><th>進み具合</th><th>学年</th><th>受講コース</th></tr></thead><tbody>
-    ${kids.map((m) => { const p = progressOf(m); return `<tr><td><b>${esc(m.name)}</b><br><small class="muted">${esc(m.no)}</small></td><td><input type="number" name="n_${m.id}" min="0" max="10" value="0" style="width:70px" aria-label="${esc(m.name)}さんの今回の回数"> 回</td>
-      <td>${p.done} / ${p.total}回（残り${p.left}回）</td><td>${progBar(p.rate)}</td><td>${GRADES[gradeNow(m)]}</td><td>${esc(m.course)}</td></tr>`; }).join('') || '<tr><td colspan="6">この教室の会員はまだいません。</td></tr>'}
+    ${kids.map((m) => { const p = progressOf(m); return `<tr><td><b>${esc(m.name)}</b><br><small class="muted">${esc(m.no)}</small></td><td><input type="number" name="n_${m.id}" min="0" max="10" value="0" style="width:70px" aria-label="${esc(m.name)}さんの今回の回数"> ${unitOf(m.course)}</td>
+      <td>${p.done} / ${p.total}${p.unit}（残り${p.left}${p.unit}）</td><td>${progBar(p.rate)}</td><td>${GRADES[gradeNow(m)]}</td><td>${esc(m.course)}</td></tr>`; }).join('') || '<tr><td colspan="6">この教室の会員はまだいません。</td></tr>'}
     </tbody></table></div>
     <p class="err" role="alert" style="color:#c23a2b;margin:8px 0 0"></p>
     <p style="margin:12px 0 0"><button class="btn accent">記録する</button></p></form></section>
   <section class="sheet"><h2>この教室の入力履歴</h2><div class="table-wrap"><table class="data"><thead><tr><th>受講日</th><th>会員</th><th>回数</th><th>メモ</th><th></th></tr></thead><tbody>
-    ${hist.map((a) => `<tr><td>${esc(a.date.replace(/-/g, '/'))}</td><td>${esc(nm(a.mid))}</td><td>${a.n}回</td><td>${esc(a.memo || '')}</td><td><button class="btn ghost small" data-undo="${a.id}">取り消す</button></td></tr>`).join('') || '<tr><td colspan="5">まだ入力はありません。</td></tr>'}
+    ${hist.map((a) => `<tr><td>${esc(a.date.replace(/-/g, '/'))}</td><td>${esc(nm(a.mid))}</td><td>${a.n}${unitOf(M.list.find((m) => m.id === a.mid)?.course)}</td><td>${esc(a.memo || '')}</td><td><button class="btn ghost small" data-undo="${a.id}">取り消す</button></td></tr>`).join('') || '<tr><td colspan="5">まだ入力はありません。</td></tr>'}
     </tbody></table></div><p class="muted">まちがえて入力したときは「取り消す」で消せます（本部の集計からも消えます）。</p></section>`;
   msg = '';
   const f = el.querySelector('.att');
